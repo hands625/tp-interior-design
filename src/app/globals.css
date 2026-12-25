@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    background-color: #0f172a;
+    color: #f8fafc;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+}
+
+/* Skala font tabel otomatis agar proporsional di layar ponsel */
+.fluid-table {
+  font-size: clamp(0.72rem, 2.2vw, 0.875rem);
+}
+
+.fluid-table th,
+.fluid-table td {
+  padding: clamp(0.45rem, 1.5vw, 0.75rem) clamp(0.5rem, 1.6vw, 0.875rem);
+}

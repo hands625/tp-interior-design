@@ -1,0 +1,124 @@
+import {
+  ACCESSORY_CATALOG,
+  createDefaultAccessoriesState,
+} from '@/lib/catalog-presets';
+import type {
+  AccessoriesState,
+  AccessoryKey,
+  DesignModule,
+  HplItem,
+} from '@/types/interior';
+
+export interface ModuleRabRow {
+  moduleId: string;
+  label: string;
+  variant?: string;
+  dimensionsText: string;
+  meters: number;
+  hplCode: string;
+  hplName: string;
+  pricePerMeter: number;
+  subtotal: number;
+}
+
+export interface AccessoryRabRow {
+  key: AccessoryKey;
+  label: string;
+  unitLabel: string;
+  qty: number;
+  unitPrice: number;
+  subtotal: number;
+}
+
+export interface RabSummary {
+  moduleRows: ModuleRabRow[];
+  totalModulesMeters: number;
+  totalModulesCost: number;
+  accessoryRows: AccessoryRabRow[];
+  totalAccessoriesCost: number;
+  grandTotal: number;
+}
+
+export function sanitizeAccessoriesState(
+  raw: Partial<AccessoriesState> | null | undefined,
+): AccessoriesState {
+  const base = createDefaultAccessoriesState();
+  if (!raw || typeof raw !== 'object') return base;
+
+  for (const item of ACCESSORY_CATALOG) {
+    const entry = raw[item.key];
+    if (entry && typeof entry === 'object') {
+      base[item.key] = {
+        checked: Boolean(entry.checked),
+        qty: Math.max(1, Math.round(Number(entry.qty) || 1)),
+      };
+    }
+  }
+  return base;
+}
+
+export function calculateRabSummary(
+  modules: DesignModule[],
+  accessoriesInput: Partial<AccessoriesState> | null | undefined,
+  hplCatalog: HplItem[],
+): RabSummary {
+  const hplById = new Map<string, HplItem>();
+  for (const h of hplCatalog) {
+    hplById.set(h.id, h);
+  }
+  const fallbackHpl = hplCatalog[0];
+
+  const moduleRows: ModuleRabRow[] = (modules || []).map((mod) => {
+    const hpl = hplById.get(mod.hplId) ?? fallbackHpl;
+    const lengthCm = Math.max(1, Number(mod.length) || 0);
+    const meters = Number((lengthCm / 100).toFixed(2));
+    const pricePerMeter = Number(hpl?.price_per_meter ?? 0);
+    const subtotal = Math.round((lengthCm / 100) * pricePerMeter);
+
+    return {
+      moduleId: mod.id,
+      label: mod.label,
+      variant: mod.variant,
+      dimensionsText: `${mod.length} × ${mod.width} × ${mod.height} cm`,
+      meters,
+      hplCode: hpl?.code ?? '-',
+      hplName: hpl?.name ?? 'Belum dipilih',
+      pricePerMeter,
+      subtotal,
+    };
+  });
+
+  const totalModulesMeters = Number(
+    moduleRows.reduce((acc, row) => acc + row.meters, 0).toFixed(2),
+  );
+  const totalModulesCost = moduleRows.reduce((acc, row) => acc + row.subtotal, 0);
+
+  const accessories = sanitizeAccessoriesState(accessoriesInput);
+  const accessoryRows: AccessoryRabRow[] = ACCESSORY_CATALOG.filter(
+    (item) => accessories[item.key]?.checked,
+  ).map((item) => {
+    const qty = Math.max(1, Math.round(Number(accessories[item.key]?.qty) || 1));
+    return {
+      key: item.key,
+      label: item.label,
+      unitLabel: item.unitLabel,
+      qty,
+      unitPrice: item.price,
+      subtotal: qty * item.price,
+    };
+  });
+
+  const totalAccessoriesCost = accessoryRows.reduce(
+    (acc, row) => acc + row.subtotal,
+    0,
+  );
+
+  return {
+    moduleRows,
+    totalModulesMeters,
+    totalModulesCost,
+    accessoryRows,
+    totalAccessoriesCost,
+    grandTotal: totalModulesCost + totalAccessoriesCost,
+  };
+}

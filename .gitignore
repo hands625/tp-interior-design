@@ -1,0 +1,11 @@
+# Environment variables (JANGAN DI-COMMIT KE GIT)
+.env
+.env.local
+.env*.local
+
+# Dependencies & build output
+node_modules/
+.next/
+out/
+dist/
+build/

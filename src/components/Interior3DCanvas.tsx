@@ -1,0 +1,573 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, type ThreeEvent, useThree } from '@react-three/fiber';
+import { Html, OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { getHplSwatchColor } from '@/lib/catalog-presets';
+import { constrainAndSnapModule } from '@/lib/spatial';
+import type { DesignModule, HplItem, RoomDimensions } from '@/types/interior';
+
+export type CameraPreset = 'iso' | 'front' | 'top';
+
+interface Interior3DCanvasProps {
+  room: RoomDimensions;
+  modules: DesignModule[];
+  hplCatalog: HplItem[];
+  selectedModuleId: string | null;
+  readOnly?: boolean;
+  cameraPreset: { mode: CameraPreset; seq: number };
+  onSelectModule?: (id: string | null) => void;
+  onUpdateModule?: (updated: DesignModule) => void;
+  onCanvasReady?: (canvas: HTMLCanvasElement) => void;
+}
+
+const proceduralTextureCache = new Map<string, THREE.CanvasTexture>();
+
+function createProceduralHplTexture(
+  baseHex: string,
+  category: string,
+): THREE.CanvasTexture {
+  const cacheKey = `${baseHex}:${category}`;
+  const existing = proceduralTextureCache.get(cacheKey);
+  if (existing) return existing;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+
+    const cat = category.toLowerCase();
+    if (cat.includes('wood')) {
+      for (let i = 0; i < 48; i++) {
+        ctx.strokeStyle =
+          i % 2 === 0 ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = (i % 3) + 1;
+        ctx.beginPath();
+        const y = (i / 48) * 256;
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(85, y + (i % 5) - 2, 170, y - (i % 4), 256, y);
+        ctx.stroke();
+      }
+    } else if (cat.includes('marble')) {
+      for (let i = 0; i < 14; i++) {
+        ctx.strokeStyle = 'rgba(100,116,139,0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo((i * 29) % 256, 0);
+        ctx.bezierCurveTo(
+          (i * 47 + 40) % 256,
+          90,
+          (i * 71 + 15) % 256,
+          170,
+          (i * 53 + 90) % 256,
+          256,
+        );
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      for (let x = 0; x < 256; x += 16) {
+        for (let y = 0; y < 256; y += 16) {
+          if ((x + y) % 32 === 0) ctx.fillRect(x, y, 8, 8);
+        }
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  proceduralTextureCache.set(cacheKey, tex);
+  return tex;
+}
+
+function useTiledHplMaterialProps(
+  hpl: HplItem | undefined,
+  lengthCm: number,
+  heightCm: number,
+) {
+  const fallbackColor = getHplSwatchColor(hpl);
+  const textureUrl = hpl?.texture_url || '';
+  const category = hpl?.category || 'Solid';
+  const [loadedMap, setLoadedMap] = useState<{
+    url: string;
+    texture: THREE.Texture;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!textureUrl) return;
+    let active = true;
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
+      textureUrl,
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        setLoadedMap({ url: textureUrl, texture: tex });
+      },
+      undefined,
+      () => {
+        if (active) setLoadedMap(null);
+      },
+    );
+
+    return () => {
+      active = false;
+    };
+  }, [textureUrl]);
+
+  return useMemo(() => {
+    const repeatX = Math.max(1, Number((lengthCm / 100).toFixed(2)));
+    const repeatY = Math.max(1, Number((heightCm / 100).toFixed(2)));
+
+    if (textureUrl && loadedMap && loadedMap.url === textureUrl) {
+      const cloned = loadedMap.texture.clone();
+      cloned.wrapS = THREE.RepeatWrapping;
+      cloned.wrapT = THREE.RepeatWrapping;
+      cloned.repeat.set(repeatX, repeatY);
+      cloned.needsUpdate = true;
+      return { map: cloned, color: '#ffffff', roughness: 0.45, metalness: 0.05 };
+    }
+
+    const proc = createProceduralHplTexture(fallbackColor, category).clone();
+    proc.wrapS = THREE.RepeatWrapping;
+    proc.wrapT = THREE.RepeatWrapping;
+    proc.repeat.set(repeatX, repeatY);
+    proc.needsUpdate = true;
+    return { map: proc, color: '#ffffff', roughness: 0.5, metalness: 0.05 };
+  }, [textureUrl, loadedMap, fallbackColor, category, lengthCm, heightCm]);
+}
+
+function CameraController({
+  room,
+  cameraPreset,
+  isDragging,
+  onCanvasReady,
+}: {
+  room: RoomDimensions;
+  cameraPreset: { mode: CameraPreset; seq: number };
+  isDragging: boolean;
+  onCanvasReady?: (canvas: HTMLCanvasElement) => void;
+}) {
+  const { camera, gl } = useThree();
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+
+  useEffect(() => {
+    if (onCanvasReady) {
+      onCanvasReady(gl.domElement);
+    }
+  }, [gl, onCanvasReady]);
+
+  useEffect(() => {
+    const L = Math.max(1, room.length / 100);
+    const W = Math.max(1, room.width / 100);
+    const H = Math.max(1.8, room.height / 100);
+    const maxDim = Math.max(L, W, H);
+
+    if (cameraPreset.mode === 'front') {
+      camera.position.set(0, H * 0.58, maxDim * 1.45);
+      controlsRef.current?.target.set(0, H * 0.35, 0);
+    } else if (cameraPreset.mode === 'top') {
+      camera.position.set(0, maxDim * 1.65, 0.05);
+      controlsRef.current?.target.set(0, 0, 0);
+    } else {
+      camera.position.set(maxDim * 1.05, maxDim * 0.9, maxDim * 1.1);
+      controlsRef.current?.target.set(0, H * 0.3, 0);
+    }
+    camera.updateProjectionMatrix();
+    controlsRef.current?.update();
+  }, [camera, cameraPreset.mode, cameraPreset.seq, room.length, room.width, room.height]);
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enabled={!isDragging}
+      enableDamping
+      dampingFactor={0.08}
+      minDistance={1.2}
+      maxDistance={18}
+      maxPolarAngle={Math.PI / 2 - 0.03}
+    />
+  );
+}
+
+function RoomShell({ room }: { room: RoomDimensions }) {
+  const L = room.length / 100;
+  const W = room.width / 100;
+  const H = room.height / 100;
+  const wallThickness = 0.08;
+
+  const frontWireGeo = useMemo(() => {
+    const box = new THREE.BoxGeometry(L, H, W);
+    return new THREE.EdgesGeometry(box);
+  }, [L, H, W]);
+
+  return (
+    <group>
+      {/* Lantai Utama */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.005, 0]}
+        receiveShadow
+      >
+        <planeGeometry args={[L, W]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.85} metalness={0.05} />
+      </mesh>
+
+      {/* Grid Referensi Lantai */}
+      <gridHelper
+        args={[Math.max(L, W) + 1, Math.ceil(Math.max(L, W) + 1) * 2, '#475569', '#334155']}
+        position={[0, 0.002, 0]}
+      />
+
+      {/* Dinding Utama Belakang (Solid Matte) */}
+      <mesh
+        position={[0, H / 2, -W / 2 - wallThickness / 2]}
+        receiveShadow
+      >
+        <boxGeometry args={[L + wallThickness * 2, H, wallThickness]} />
+        <meshStandardMaterial color="#334155" roughness={0.9} />
+      </mesh>
+
+      {/* Dinding Utama Kiri (Solid Matte) */}
+      <mesh
+        position={[-L / 2 - wallThickness / 2, H / 2, 0]}
+        receiveShadow
+      >
+        <boxGeometry args={[wallThickness, H, W]} />
+        <meshStandardMaterial color="#2b394d" roughness={0.9} />
+      </mesh>
+
+      {/* 2 Dinding Depan & Kanan Transparan/Wireframe agar pandangan tidak terhalang */}
+      <lineSegments geometry={frontWireGeo} position={[0, H / 2, 0]}>
+        <lineBasicMaterial color="#64748b" transparent opacity={0.45} />
+      </lineSegments>
+
+      <mesh position={[0, H / 2, W / 2]}>
+        <planeGeometry args={[L, H]} />
+        <meshBasicMaterial
+          color="#94a3b8"
+          transparent
+          opacity={0.04}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      <mesh position={[L / 2, H / 2, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[W, H]} />
+        <meshBasicMaterial
+          color="#94a3b8"
+          transparent
+          opacity={0.04}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function FurnitureMesh({
+  mod,
+  hpl,
+  room,
+  isSelected,
+  readOnly,
+  onSelect,
+  onDragChange,
+  onMove,
+}: {
+  mod: DesignModule;
+  hpl: HplItem | undefined;
+  room: RoomDimensions;
+  isSelected: boolean;
+  readOnly: boolean;
+  onSelect: () => void;
+  onDragChange: (dragging: boolean) => void;
+  onMove: (updated: DesignModule) => void;
+}) {
+  const { camera, gl } = useThree();
+  const [dragging, setDragging] = useState(false);
+  const dragPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
+  const dragOffset = useRef(new THREE.Vector3());
+
+  const materialProps = useTiledHplMaterialProps(hpl, mod.length, mod.height);
+
+  const L = mod.length / 100;
+  const W = mod.width / 100;
+  const H = mod.height / 100;
+  const posX = mod.x / 100;
+  const posY = mod.y / 100 + H / 2;
+  const posZ = mod.z / 100;
+  const rotY = (mod.rotationY * Math.PI) / 180;
+
+  useEffect(() => {
+    if (!dragging) return;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hitPoint = new THREE.Vector3();
+
+    const handlePointerMove = (ev: PointerEvent) => {
+      const rect = gl.domElement.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+        const nextXCm = (hitPoint.x - dragOffset.current.x) * 100;
+        const nextZCm = (hitPoint.z - dragOffset.current.z) * 100;
+        const snapped = constrainAndSnapModule(
+          { ...mod, x: nextXCm, z: nextZCm },
+          room,
+          true,
+        );
+        onMove(snapped);
+      }
+    };
+
+    const handlePointerUp = () => {
+      setDragging(false);
+      onDragChange(false);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, [dragging, camera, gl, dragPlane, mod, room, onMove, onDragChange]);
+
+  const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    onSelect();
+    if (readOnly) return;
+
+    dragPlane.constant = -(mod.y / 100);
+    dragOffset.current.set(
+      e.point.x - posX,
+      0,
+      e.point.z - posZ,
+    );
+    setDragging(true);
+    onDragChange(true);
+  };
+
+  const doorCount =
+    mod.type === 'lemari_pakaian'
+      ? mod.variant?.includes('3') || mod.length >= 160
+        ? 3
+        : 2
+      : Math.max(2, Math.round(mod.length / 60));
+
+  return (
+    <group
+      position={[posX, posY, posZ]}
+      rotation={[0, rotY, 0]}
+      onPointerDown={handlePointerDown}
+    >
+      {/* Rangka Utama Mebel */}
+      {mod.type === 'dipan_tidur' ? (
+        <group>
+          {/* Base Dipan */}
+          <mesh position={[0, -H * 0.15, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L, H * 0.7, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Headboard */}
+          <mesh
+            position={[-L / 2 + 0.04, H * 0.35, 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[0.08, H * 1.4, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Kasur */}
+          <mesh position={[0.04, H * 0.35, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L - 0.1, H * 0.45, W - 0.06]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.85} />
+          </mesh>
+          {/* Bantal */}
+          <mesh position={[-L / 2 + 0.28, H * 0.63, -W * 0.22]} castShadow>
+            <boxGeometry args={[0.32, 0.1, W * 0.34]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+          </mesh>
+          {W >= 1.4 ? (
+            <mesh position={[-L / 2 + 0.28, H * 0.63, W * 0.22]} castShadow>
+              <boxGeometry args={[0.32, 0.1, W * 0.34]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+            </mesh>
+          ) : null}
+        </group>
+      ) : mod.type === 'backdrop_tv' ? (
+        <group>
+          {/* Panel Dinding Backdrop */}
+          <mesh position={[0, 0, -W * 0.25]} castShadow receiveShadow>
+            <boxGeometry args={[L, H, 0.06]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Credenza Bawah */}
+          <mesh position={[0, -H / 2 + 0.22, 0.05]} castShadow receiveShadow>
+            <boxGeometry args={[L, 0.44, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Layar TV */}
+          <mesh position={[0, 0.1, -W * 0.25 + 0.06]} castShadow>
+            <boxGeometry args={[Math.min(L * 0.65, 1.35), Math.min(H * 0.42, 0.78), 0.04]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.25} metalness={0.4} />
+          </mesh>
+        </group>
+      ) : (
+        <group>
+          {/* Kabinet Bawah / Gantung / Island / Lemari */}
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[L, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+
+          {/* Top Table aksen untuk kabinet bawah & meja island */}
+          {mod.type === 'kabinet_bawah' || mod.type === 'meja_island' ? (
+            <mesh position={[0, H / 2 + 0.015, 0]} castShadow receiveShadow>
+              <boxGeometry args={[L + 0.02, 0.03, W + 0.02]} />
+              <meshStandardMaterial color="#cbd5e1" roughness={0.3} metalness={0.15} />
+            </mesh>
+          ) : null}
+
+          {/* Garis pembagi pintu di sisi depan agar terlihat realistis */}
+          {Array.from({ length: Math.max(0, doorCount - 1) }).map((_, idx) => {
+            const xOffset = -L / 2 + ((idx + 1) * L) / doorCount;
+            return (
+              <mesh
+                key={idx}
+                position={[xOffset, 0, W / 2 + 0.004]}
+              >
+                <boxGeometry args={[0.008, H * 0.9, 0.006]} />
+                <meshStandardMaterial color="#0f172a" roughness={0.6} />
+              </mesh>
+            );
+          })}
+
+          {/* Strip LED hangat di bawah Kabinet Gantung */}
+          {mod.type === 'kabinet_gantung' ? (
+            <mesh position={[0, -H / 2 - 0.005, 0]}>
+              <boxGeometry args={[L * 0.92, 0.01, 0.03]} />
+              <meshStandardMaterial
+                color="#fbbf24"
+                emissive="#f59e0b"
+                emissiveIntensity={1.4}
+              />
+            </mesh>
+          ) : null}
+        </group>
+      )}
+
+      {/* Outline Seleksi & Label Ukuran Melayang */}
+      {isSelected ? (
+        <>
+          <lineSegments>
+            <edgesGeometry args={[new THREE.BoxGeometry(L + 0.03, H + 0.03, W + 0.03)]} />
+            <lineBasicMaterial color="#f59e0b" />
+          </lineSegments>
+          <Html
+            position={[0, H / 2 + 0.25, 0]}
+            center
+            distanceFactor={6}
+            zIndexRange={[20, 0]}
+          >
+            <div className="pointer-events-none whitespace-nowrap rounded-lg border border-amber-400/70 bg-slate-950/90 px-2.5 py-1 text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">
+              <div>{mod.label}</div>
+              <div className="text-[10px] font-normal text-slate-200">
+                {mod.length} × {mod.width} × {mod.height} cm
+              </div>
+            </div>
+          </Html>
+        </>
+      ) : null}
+    </group>
+  );
+}
+
+export function Interior3DCanvas({
+  room,
+  modules,
+  hplCatalog,
+  selectedModuleId,
+  readOnly = false,
+  cameraPreset,
+  onSelectModule,
+  onUpdateModule,
+  onCanvasReady,
+}: Interior3DCanvasProps) {
+  const [isDragging, setIsDragging] = useState(false);
+
+  const hplMap = useMemo(() => {
+    const map = new Map<string, HplItem>();
+    for (const item of hplCatalog) {
+      map.set(item.id, item);
+    }
+    return map;
+  }, [hplCatalog]);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        gl={{ preserveDrawingBuffer: true, antialias: true }}
+        camera={{ position: [4.5, 3.6, 4.8], fov: 45, near: 0.1, far: 100 }}
+        onPointerMissed={() => onSelectModule?.(null)}
+      >
+        <color attach="background" args={['#0b1120']} />
+        <ambientLight intensity={0.75} />
+        <directionalLight
+          position={[5, 8, 6]}
+          intensity={1.15}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+        />
+        <directionalLight position={[-4, 5, -3]} intensity={0.45} />
+
+        <RoomShell room={room} />
+
+        {modules.map((mod) => (
+          <FurnitureMesh
+            key={mod.id}
+            mod={mod}
+            hpl={hplMap.get(mod.hplId) ?? hplCatalog[0]}
+            room={room}
+            isSelected={selectedModuleId === mod.id}
+            readOnly={readOnly}
+            onSelect={() => onSelectModule?.(mod.id)}
+            onDragChange={setIsDragging}
+            onMove={(updated) => onUpdateModule?.(updated)}
+          />
+        ))}
+
+        <CameraController
+          room={room}
+          cameraPreset={cameraPreset}
+          isDragging={isDragging}
+          onCanvasReady={onCanvasReady}
+        />
+      </Canvas>
+    </div>
+  );
+}
