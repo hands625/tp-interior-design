@@ -84,7 +84,16 @@ export interface AccessorySelection {
   qty: number;
 }
 
-export type AccessoriesState = Record<AccessoryKey, AccessorySelection>;
+export interface QuickEstimateItem {
+  id: string;
+  name: string;
+  lengthCm: number;
+  hplId: string;
+}
+
+export type AccessoriesState = Record<AccessoryKey, AccessorySelection> & {
+  quick_items?: QuickEstimateItem[];
+};
 
 export interface ProjectRecord {
   id: string;

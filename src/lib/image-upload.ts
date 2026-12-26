@@ -81,3 +81,23 @@ export async function uploadCompressedHplTexture(
     initialQuality: 0.82,
   });
 }
+
+/**
+ * Kompres gambar sketsa tangan ke format WebP (< 100 KB)
+ * sebelum dikirim ke Supabase Storage bucket `survey-photos`.
+ */
+export async function uploadCompressedSketchImage(
+  blob: Blob,
+  folder = 'sketch',
+): Promise<UploadResult> {
+  const file = new File([blob], `sketsa-${Date.now()}.png`, {
+    type: 'image/png',
+  });
+  return compressAndUpload(file, {
+    bucket: 'survey-photos',
+    folder,
+    maxWidthOrHeight: 1024,
+    maxSizeMB: 0.095,
+    initialQuality: 0.72,
+  });
+}

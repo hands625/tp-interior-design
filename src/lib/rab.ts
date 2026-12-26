@@ -7,6 +7,7 @@ import type {
   AccessoryKey,
   DesignModule,
   HplItem,
+  QuickEstimateItem,
 } from '@/types/interior';
 
 export interface ModuleRabRow {
@@ -55,6 +56,21 @@ export function sanitizeAccessoriesState(
       };
     }
   }
+
+  if (Array.isArray(raw.quick_items)) {
+    const cleanedQuick: QuickEstimateItem[] = raw.quick_items
+      .filter((q): q is QuickEstimateItem => Boolean(q && typeof q === 'object'))
+      .map((q) => ({
+        id: String(q.id || `quick-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+        name: String(q.name || 'Item Custom').trim().slice(0, 120) || 'Item Custom',
+        lengthCm: Math.max(1, Math.round(Number(q.lengthCm) || 100)),
+        hplId: String(q.hplId || ''),
+      }));
+    if (cleanedQuick.length > 0) {
+      base.quick_items = cleanedQuick;
+    }
+  }
+
   return base;
 }
 
@@ -106,12 +122,34 @@ export function calculateRabSummary(
     };
   });
 
+  const accessories = sanitizeAccessoriesState(accessoriesInput);
+
+  for (const qItem of accessories.quick_items ?? []) {
+    const hpl = hplById.get(qItem.hplId) ?? fallbackHpl;
+    const lengthCm = Math.max(1, Number(qItem.lengthCm) || 100);
+    const meters = Number((lengthCm / 100).toFixed(2));
+    const pricePerMeter = Number(hpl?.price_per_meter ?? 0);
+    const subtotal = Math.round(meters * pricePerMeter);
+
+    moduleRows.push({
+      moduleId: qItem.id,
+      label: qItem.name,
+      variant: 'Hitung Cepat',
+      dimensionsText: `P ${lengthCm} cm (Manual)`,
+      meters,
+      unitLabel: 'm',
+      hplCode: hpl?.code ?? '-',
+      hplName: hpl?.name ?? 'Belum dipilih',
+      pricePerMeter,
+      subtotal,
+    });
+  }
+
   const totalModulesMeters = Number(
     moduleRows.reduce((acc, row) => acc + row.meters, 0).toFixed(2),
   );
   const totalModulesCost = moduleRows.reduce((acc, row) => acc + row.subtotal, 0);
 
-  const accessories = sanitizeAccessoriesState(accessoriesInput);
   const accessoryRows: AccessoryRabRow[] = ACCESSORY_CATALOG.filter(
     (item) => accessories[item.key]?.checked,
   ).map((item) => {

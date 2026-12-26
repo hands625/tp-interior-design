@@ -34,7 +34,9 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="min-h-screen bg-slate-900">
-      <AppNavbar />
+      <div className="hidden md:block">
+        <AppNavbar />
+      </div>
       <main>
         <ProjectStudioClient
           initialProject={project as ProjectRecord}
