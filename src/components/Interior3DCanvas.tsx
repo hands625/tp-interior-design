@@ -417,7 +417,7 @@ function FurnitureMesh({
             </mesh>
           ) : null}
         </group>
-      ) : mod.type === 'backdrop_tv' ? (
+      ) : mod.type === 'backdrop_tv' || mod.type === 'backdrop_tv_credenza' ? (
         <group>
           {/* Panel Dinding Backdrop */}
           <mesh position={[0, 0, -W * 0.25]} castShadow receiveShadow>
@@ -431,20 +431,99 @@ function FurnitureMesh({
           </mesh>
           {/* Layar TV */}
           <mesh position={[0, 0.1, -W * 0.25 + 0.06]} castShadow>
-            <boxGeometry args={[Math.min(L * 0.65, 1.35), Math.min(H * 0.42, 0.78), 0.04]} />
+            <boxGeometry args={[Math.min(L * 0.65, 1.55), Math.min(H * 0.42, 0.85), 0.04]} />
             <meshStandardMaterial color="#0f172a" roughness={0.25} metalness={0.4} />
           </mesh>
         </group>
+      ) : mod.type === 'partisi_kisi' ? (
+        <group>
+          {/* Bingkai Atas & Bawah */}
+          <mesh position={[0, H / 2 - 0.025, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L, 0.05, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          <mesh position={[0, -H / 2 + 0.025, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L, 0.05, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Bilah Kisi-Kisi Vertikal */}
+          {Array.from({ length: Math.max(4, Math.floor(L / 0.12)) }).map((_, idx, arr) => {
+            const count = arr.length;
+            const slatX = -L / 2 + 0.04 + ((L - 0.08) * idx) / Math.max(1, count - 1);
+            return (
+              <mesh key={idx} position={[slatX, 0, 0]} castShadow receiveShadow>
+                <boxGeometry args={[0.04, H - 0.08, W * 0.78]} />
+                <meshStandardMaterial {...materialProps} />
+              </mesh>
+            );
+          })}
+        </group>
+      ) : mod.type === 'rak_pajangan' ? (
+        <group>
+          {/* Panel Belakang */}
+          <mesh position={[0, 0, -W / 2 + 0.015]} castShadow receiveShadow>
+            <boxGeometry args={[L, H, 0.03]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Sisi Kiri & Kanan */}
+          <mesh position={[-L / 2 + 0.02, 0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.04, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          <mesh position={[L / 2 - 0.02, 0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.04, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Kabinet Tertutup Bawah */}
+          <mesh position={[0, -H / 2 + H * 0.16, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L - 0.04, H * 0.32, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* 4 Ambalan Rak Display */}
+          {[0.32, 0.52, 0.72, 0.96].map((frac, idx) => (
+            <mesh key={idx} position={[0, -H / 2 + H * frac, 0]} castShadow receiveShadow>
+              <boxGeometry args={[L - 0.06, 0.035, W - 0.02]} />
+              <meshStandardMaterial {...materialProps} />
+            </mesh>
+          ))}
+        </group>
+      ) : mod.type === 'meja_kopi' ? (
+        <group>
+          {/* Top Table */}
+          <mesh position={[0, H / 2 - 0.025, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L, 0.05, W]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* Rak Bawah Meja Kopi */}
+          <mesh position={[0, -H / 2 + 0.12, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L * 0.88, 0.03, W * 0.84]} />
+            <meshStandardMaterial {...materialProps} />
+          </mesh>
+          {/* 4 Kaki Meja */}
+          {[
+            [-L * 0.42, -W * 0.38],
+            [L * 0.42, -W * 0.38],
+            [-L * 0.42, W * 0.38],
+            [L * 0.42, W * 0.38],
+          ].map(([lx, lz], idx) => (
+            <mesh key={idx} position={[lx, -0.02, lz]} castShadow receiveShadow>
+              <boxGeometry args={[0.05, H - 0.04, 0.05]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.4} metalness={0.3} />
+            </mesh>
+          ))}
+        </group>
       ) : (
         <group>
-          {/* Kabinet Bawah / Gantung / Island / Lemari */}
+          {/* Kabinet Bawah / Gantung / Island / Lemari / Meja TV Panjang */}
           <mesh castShadow receiveShadow>
             <boxGeometry args={[L, H, W]} />
             <meshStandardMaterial {...materialProps} />
           </mesh>
 
-          {/* Top Table aksen untuk kabinet bawah & meja island */}
-          {mod.type === 'kabinet_bawah' || mod.type === 'meja_island' ? (
+          {/* Top Table aksen untuk kabinet bawah, meja island & meja TV panjang */}
+          {mod.type === 'kabinet_bawah' ||
+          mod.type === 'meja_island' ||
+          mod.type === 'meja_tv_panjang' ? (
             <mesh position={[0, H / 2 + 0.015, 0]} castShadow receiveShadow>
               <boxGeometry args={[L + 0.02, 0.03, W + 0.02]} />
               <meshStandardMaterial color="#cbd5e1" roughness={0.3} metalness={0.15} />

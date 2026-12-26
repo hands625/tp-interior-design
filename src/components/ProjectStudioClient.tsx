@@ -29,6 +29,7 @@ import {
   getHplSwatchColor,
   MODULE_PRESETS,
   normalizeWaNumber,
+  ROOM_TYPES,
   STATUS_BADGE_MAP,
   type ModulePreset,
 } from '@/lib/catalog-presets';
@@ -1070,8 +1071,11 @@ export function ProjectStudioClient({
                       }
                       className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
                     >
-                      <option value="Dapur">Dapur</option>
-                      <option value="Kamar Tidur">Kamar Tidur</option>
+                      {ROOM_TYPES.map((rt) => (
+                        <option key={rt} value={rt}>
+                          {rt}
+                        </option>
+                      ))}
                     </select>
                   </label>
 

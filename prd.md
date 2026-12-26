@@ -182,6 +182,7 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 - **Kompresi Survei:** WebP, max width `1024px`, quality `0.7`, target `< 150 KB` di client via `browser-image-compression`.
 - **Kompresi Tekstur HPL:** WebP, `512×512px` di client via `browser-image-compression`.
 - **Formula RAB:** `Σ ((Panjang_cm / 100) × price_per_meter)` + Aksesoris (`Engsel Slow-Motion 150.000/set × Qty`, `Rel Laci Double Track 120.000/set × Qty`, `Lampu LED Strip 250.000/m × Qty`, `Top Table Granit 1.200.000/m × Qty`), diverifikasi ulang di server saat `PATCH /api/projects/[id]`.
+- **Jenis Ruangan & Katalog 3D:** Mendukung `Dapur`, `Kamar Tidur`, dan `Ruang Keluarga` (Backdrop TV & Credenza `240×45×220`, Meja TV / Kabinet Bawah Panjang `200×45×50`, Partisi / Sekat Ruangan Kisi-Kisi `120×30×240`, Rak Pajangan / Lemari Hias Tinggi `100×40×220`, Meja Kopi / Coffee Table `100×60×42` cm).
 - **Export PDF Penawaran:** Menggunakan **jsPDF murni** (`src/lib/pdf-export.ts`, tanpa `html2canvas` agar kompatibel dengan Tailwind CSS v4 `lab()/oklch()`). Gambar 3D diambil via `canvas.toDataURL('image/png')` (`preserveDrawingBuffer: true`) dan foto survei dimuat via HTML `Image` element lalu ditempelkan dengan `doc.addImage()`.
 - **Akses:** Halaman kerja tim (`/`, `/projects/new`, `/projects/[id]`, `/admin/hpl`) dilindungi PIN tim via HTTP-only signed cookie (`/login`); `/preview/[id]` terbuka *read-only* tanpa mengekspos `customer_phone` dan `address`.
 
@@ -189,3 +190,4 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 - **v1.0 (2026-12-25):** Penyusunan blueprint awal `prd.md` untuk aplikasi **TP Interior Design**.
 - **v1.1 (2026-12-25):** Implementasi penuh seluruh modul aplikasi dan sinkronisasi skema aktual Supabase (`hpl_catalog` & `projects`).
 - **v1.2 (2026-12-25):** Migrasi penuh Export PDF di `src/lib/pdf-export.ts` ke `jsPDF` murni tanpa `html2canvas` untuk menghindari error parsing warna `lab()`/`oklch()` Tailwind CSS v4.
+- **v1.3 (2026-12-26):** Penambahan kategori ruangan **Ruang Keluarga** beserta 5 modul mebel 3D (Backdrop TV & Credenza, Meja TV Panjang, Partisi Kisi-Kisi, Rak Pajangan Tinggi, Meja Kopi) di UI, 3D Canvas, dan validasi API backend.

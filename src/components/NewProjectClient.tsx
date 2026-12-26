@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, Ruler, Save } from 'lucide-react';
 import { SurveyPhotoUploader } from '@/components/SurveyPhotoUploader';
 import { useToast } from '@/components/ToastProvider';
+import { ROOM_TYPES } from '@/lib/catalog-presets';
 import { invalidateCachePrefix } from '@/lib/client-cache';
 import type { ProjectRecord, ProjectStatus, RoomType } from '@/types/interior';
 
@@ -140,8 +141,8 @@ export function NewProjectClient() {
             <span className="text-xs font-medium text-slate-300">
               Jenis Ruangan
             </span>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              {(['Dapur', 'Kamar Tidur'] as const).map((rt) => (
+            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {ROOM_TYPES.map((rt) => (
                 <button
                   key={rt}
                   type="button"

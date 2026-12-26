@@ -1,4 +1,4 @@
-export type RoomType = 'Dapur' | 'Kamar Tidur';
+export type RoomType = 'Dapur' | 'Kamar Tidur' | 'Ruang Keluarga';
 
 export type ProjectStatus = 'Draft' | 'Survei' | 'Penawaran' | 'Deal' | 'Batal';
 
@@ -27,7 +27,12 @@ export type ModuleType =
   | 'meja_island'
   | 'lemari_pakaian'
   | 'dipan_tidur'
-  | 'backdrop_tv';
+  | 'backdrop_tv'
+  | 'backdrop_tv_credenza'
+  | 'meja_tv_panjang'
+  | 'partisi_kisi'
+  | 'rak_pajangan'
+  | 'meja_kopi';
 
 export interface DesignModule {
   id: string;

@@ -7,6 +7,8 @@ import type {
   RoomType,
 } from '@/types/interior';
 
+export const ROOM_TYPES: RoomType[] = ['Dapur', 'Kamar Tidur', 'Ruang Keluarga'];
+
 export interface ModulePreset {
   type: ModuleType;
   category: RoomType;
@@ -108,6 +110,76 @@ export const MODULE_PRESETS: ModulePreset[] = [
     variants: [
       { name: 'Standar 1.8m', length: 180, width: 40, height: 190 },
       { name: 'Besar 2.4m', length: 240, width: 45, height: 210 },
+    ],
+  },
+  {
+    type: 'backdrop_tv_credenza',
+    category: 'Ruang Keluarga',
+    label: 'Backdrop TV & Credenza',
+    description: 'Panel dinding TV utama + kabinet bawah',
+    defaultLength: 240,
+    defaultWidth: 45,
+    defaultHeight: 220,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 2.4m', length: 240, width: 45, height: 220 },
+      { name: 'Lebar 3m', length: 300, width: 45, height: 240 },
+    ],
+  },
+  {
+    type: 'meja_tv_panjang',
+    category: 'Ruang Keluarga',
+    label: 'Meja TV / Kabinet Bawah Panjang',
+    description: 'Credenza TV rendah dengan laci penyimpanan',
+    defaultLength: 200,
+    defaultWidth: 45,
+    defaultHeight: 50,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 2m', length: 200, width: 45, height: 50 },
+      { name: 'Compact 1.6m', length: 160, width: 45, height: 50 },
+    ],
+  },
+  {
+    type: 'partisi_kisi',
+    category: 'Ruang Keluarga',
+    label: 'Partisi / Sekat Ruangan Kisi-Kisi',
+    description: 'Sekat ruang modern motif kisi-kisi HPL',
+    defaultLength: 120,
+    defaultWidth: 30,
+    defaultHeight: 240,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1.2m', length: 120, width: 30, height: 240 },
+      { name: 'Lebar 1.8m', length: 180, width: 30, height: 240 },
+    ],
+  },
+  {
+    type: 'rak_pajangan',
+    category: 'Ruang Keluarga',
+    label: 'Rak Pajangan / Lemari Hias Tinggi',
+    description: 'Rak display dekorasi + kabinet bawah',
+    defaultLength: 100,
+    defaultWidth: 40,
+    defaultHeight: 220,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1m', length: 100, width: 40, height: 220 },
+      { name: 'Twin 1.6m', length: 160, width: 40, height: 220 },
+    ],
+  },
+  {
+    type: 'meja_kopi',
+    category: 'Ruang Keluarga',
+    label: 'Meja Kopi / Coffee Table',
+    description: 'Meja tengah ruang keluarga finishing HPL',
+    defaultLength: 100,
+    defaultWidth: 60,
+    defaultHeight: 42,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1m', length: 100, width: 60, height: 42 },
+      { name: 'Besar 1.2m', length: 120, width: 70, height: 42 },
     ],
   },
 ];

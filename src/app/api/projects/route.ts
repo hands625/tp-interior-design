@@ -4,6 +4,7 @@ import {
   createDefaultAccessoriesState,
   normalizeWaNumber,
   PROJECT_STATUSES,
+  ROOM_TYPES,
 } from '@/lib/catalog-presets';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 import type { ProjectStatus, RoomDimensions, RoomType } from '@/types/interior';
@@ -117,8 +118,9 @@ export async function POST(req: NextRequest) {
     const customerName = String(body.customer_name ?? '').trim().slice(0, 100);
     const customerPhone = normalizeWaNumber(String(body.customer_phone ?? '')).slice(0, 20);
     const address = String(body.address ?? '').trim();
-    const roomType: RoomType =
-      body.room_type === 'Kamar Tidur' ? 'Kamar Tidur' : 'Dapur';
+    const roomType: RoomType = ROOM_TYPES.includes(body.room_type as RoomType)
+      ? (body.room_type as RoomType)
+      : 'Dapur';
     const status: ProjectStatus = PROJECT_STATUSES.includes(
       body.status as ProjectStatus,
     )

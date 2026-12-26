@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isTeamAuthenticated } from '@/lib/auth';
-import { normalizeWaNumber, PROJECT_STATUSES } from '@/lib/catalog-presets';
+import {
+  normalizeWaNumber,
+  PROJECT_STATUSES,
+  ROOM_TYPES,
+} from '@/lib/catalog-presets';
 import { calculateRabSummary, sanitizeAccessoriesState } from '@/lib/rab';
 import { constrainAndSnapModule } from '@/lib/spatial';
 import { extractBucketPath, getSupabaseAdmin } from '@/lib/supabase-server';
@@ -124,7 +128,7 @@ export async function PATCH(
     if (body.address !== undefined) {
       updates.address = String(body.address).trim();
     }
-    if (body.room_type === 'Dapur' || body.room_type === 'Kamar Tidur') {
+    if (body.room_type && ROOM_TYPES.includes(body.room_type)) {
       updates.room_type = body.room_type;
     }
     if (body.status && PROJECT_STATUSES.includes(body.status)) {
