@@ -52,8 +52,10 @@ export type ModuleType =
   | 'etalase_konter_kaca'
   | 'etalase_tinggi_kaca'
   | 'custom_box'
+  | 'custom_kabinet'
   | 'custom_ambalan'
-  | 'custom_tiang';
+  | 'custom_tiang'
+  | 'custom_kaca';
 
 export interface DesignModule {
   id: string;

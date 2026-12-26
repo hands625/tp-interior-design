@@ -1005,6 +1005,34 @@ function FurnitureMesh({
             );
           })()}
         </group>
+      ) : mod.type === 'custom_kaca' ? (
+        <group>
+          {/* Ambalan Kaca Tengah */}
+          <mesh position={[0, 0, 0]}>
+            <boxGeometry args={[L - 0.03, 0.015, W - 0.03]} />
+            <meshStandardMaterial
+              color="#e0f2fe"
+              transparent
+              opacity={0.55}
+              roughness={0.1}
+              metalness={0.15}
+            />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Kotak Display Kaca Transparan */}
+          <mesh position={[0, 0, 0]}>
+            <boxGeometry args={[L, H, W]} />
+            <meshStandardMaterial
+              color="#bae6fd"
+              transparent
+              opacity={0.35}
+              roughness={0.08}
+              metalness={0.15}
+              depthWrite={false}
+            />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+        </group>
       ) : mod.type === 'custom_box' ||
         mod.type === 'custom_ambalan' ||
         mod.type === 'custom_tiang' ? (

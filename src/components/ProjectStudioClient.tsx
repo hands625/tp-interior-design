@@ -18,6 +18,7 @@ import {
   RotateCw,
   Save,
   Trash2,
+  Ungroup,
 } from 'lucide-react';
 import type { CameraPreset } from '@/components/Interior3DCanvas';
 import { SurveyPhotoUploader } from '@/components/SurveyPhotoUploader';
@@ -39,6 +40,7 @@ import { invalidateCachePrefix } from '@/lib/client-cache';
 import { exportProjectQuotationPdf } from '@/lib/pdf-export';
 import { calculateRabSummary, sanitizeAccessoriesState } from '@/lib/rab';
 import { constrainAndSnapModule } from '@/lib/spatial';
+import { canUngroupModule, ungroupDesignModule } from '@/lib/ungroup';
 import type {
   AccessoriesState,
   AccessoryKey,
@@ -239,6 +241,29 @@ export function ProjectStudioClient({
     }));
     setSelectedModuleId(cloned.id);
     showToast(`"${selectedModule.label}" berhasil diduplikat.`, 'success');
+  };
+
+  const handleUngroupSelectedModule = () => {
+    if (!selectedModule) return;
+    const parts = ungroupDesignModule(selectedModule, project.room_dimensions);
+    if (!parts || parts.length === 0) return;
+
+    setProject((prev) => {
+      const nextModules: DesignModule[] = [];
+      for (const item of prev.design_data) {
+        if (item.id === selectedModule.id) {
+          nextModules.push(...parts);
+        } else {
+          nextModules.push(item);
+        }
+      }
+      return { ...prev, design_data: nextModules };
+    });
+    setSelectedModuleId(parts[0].id);
+    showToast(
+      `"${selectedModule.label}" dipecah menjadi ${parts.length} bagian independen.`,
+      'success',
+    );
   };
 
   const handleDeleteSelectedModule = async () => {
@@ -679,7 +704,17 @@ export function ProjectStudioClient({
                           {selectedModule.label}
                         </h3>
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {canUngroupModule(selectedModule.type) ? (
+                          <button
+                            type="button"
+                            onClick={handleUngroupSelectedModule}
+                            className="flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25"
+                          >
+                            <Ungroup className="h-3.5 w-3.5" />
+                            <span>Pecah Jadi Bagian Terpisah</span>
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={handleDuplicateSelectedModule}
