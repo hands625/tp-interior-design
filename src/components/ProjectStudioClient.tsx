@@ -98,6 +98,7 @@ export function ProjectStudioClient({
     project.design_data[0]?.id ?? null,
   );
   const [showAllPresets, setShowAllPresets] = useState(false);
+  const [sketchupMode, setSketchupMode] = useState(true);
   const [cameraPreset, setCameraPreset] = useState<{
     mode: CameraPreset;
     seq: number;
@@ -452,6 +453,7 @@ export function ProjectStudioClient({
               modules={project.design_data}
               hplCatalog={hplCatalog}
               selectedModuleId={selectedModuleId}
+              sketchupMode={sketchupMode}
               cameraPreset={cameraPreset}
               onSelectModule={setSelectedModuleId}
               onUpdateModule={handleUpdateModule}
@@ -460,7 +462,7 @@ export function ProjectStudioClient({
               }}
             />
 
-            {/* Camera Preset Overlay */}
+            {/* Camera Preset & Mode SketchUp Overlay */}
             <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
               {(
                 [
@@ -487,6 +489,18 @@ export function ProjectStudioClient({
                   {cam.label}
                 </button>
               ))}
+
+              <button
+                type="button"
+                onClick={() => setSketchupMode((prev) => !prev)}
+                className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur transition ${
+                  sketchupMode
+                    ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                    : 'border-slate-700/80 bg-slate-950/75 text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                }`}
+              >
+                Mode SketchUp (Garis Tepi): {sketchupMode ? 'ON' : 'OFF'}
+              </button>
             </div>
 
             {/* Bottom Touch Hint */}

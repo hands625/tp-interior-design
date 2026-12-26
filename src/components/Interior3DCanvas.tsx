@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, type ThreeEvent, useThree } from '@react-three/fiber';
-import { Html, OrbitControls } from '@react-three/drei';
+import { Edges, Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getHplSwatchColor } from '@/lib/catalog-presets';
@@ -17,10 +17,16 @@ interface Interior3DCanvasProps {
   hplCatalog: HplItem[];
   selectedModuleId: string | null;
   readOnly?: boolean;
+  sketchupMode?: boolean;
   cameraPreset: { mode: CameraPreset; seq: number };
   onSelectModule?: (id: string | null) => void;
   onUpdateModule?: (updated: DesignModule) => void;
   onCanvasReady?: (canvas: HTMLCanvasElement) => void;
+}
+
+function SketchUpEdges({ enabled }: { enabled: boolean }) {
+  if (!enabled) return null;
+  return <Edges threshold={15} color="#0f172a" />;
 }
 
 const proceduralTextureCache = new Map<string, THREE.CanvasTexture>();
@@ -206,7 +212,13 @@ function CameraController({
   );
 }
 
-function RoomShell({ room }: { room: RoomDimensions }) {
+function RoomShell({
+  room,
+  sketchupMode,
+}: {
+  room: RoomDimensions;
+  sketchupMode: boolean;
+}) {
   const L = room.length / 100;
   const W = room.width / 100;
   const H = room.height / 100;
@@ -221,17 +233,17 @@ function RoomShell({ room }: { room: RoomDimensions }) {
     <group>
       {/* Lantai Utama */}
       <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -0.005, 0]}
+        position={[0, -0.01, 0]}
         receiveShadow
       >
-        <planeGeometry args={[L, W]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.85} metalness={0.05} />
+        <boxGeometry args={[L, 0.02, W]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} metalness={0.05} />
+        <SketchUpEdges enabled={sketchupMode} />
       </mesh>
 
       {/* Grid Referensi Lantai */}
       <gridHelper
-        args={[Math.max(L, W) + 1, Math.ceil(Math.max(L, W) + 1) * 2, '#475569', '#334155']}
+        args={[Math.max(L, W) + 1, Math.ceil(Math.max(L, W) + 1) * 2, '#64748b', '#475569']}
         position={[0, 0.002, 0]}
       />
 
@@ -241,7 +253,8 @@ function RoomShell({ room }: { room: RoomDimensions }) {
         receiveShadow
       >
         <boxGeometry args={[L + wallThickness * 2, H, wallThickness]} />
-        <meshStandardMaterial color="#334155" roughness={0.9} />
+        <meshStandardMaterial color="#64748b" roughness={0.9} />
+        <SketchUpEdges enabled={sketchupMode} />
       </mesh>
 
       {/* Dinding Utama Kiri (Solid Matte) */}
@@ -250,7 +263,8 @@ function RoomShell({ room }: { room: RoomDimensions }) {
         receiveShadow
       >
         <boxGeometry args={[wallThickness, H, W]} />
-        <meshStandardMaterial color="#2b394d" roughness={0.9} />
+        <meshStandardMaterial color="#55667d" roughness={0.9} />
+        <SketchUpEdges enabled={sketchupMode} />
       </mesh>
 
       {/* 2 Dinding Depan & Kanan Transparan/Wireframe agar pandangan tidak terhalang */}
@@ -289,6 +303,7 @@ function FurnitureMesh({
   room,
   isSelected,
   readOnly,
+  sketchupMode,
   onSelect,
   onDragChange,
   onMove,
@@ -298,6 +313,7 @@ function FurnitureMesh({
   room: RoomDimensions;
   isSelected: boolean;
   readOnly: boolean;
+  sketchupMode: boolean;
   onSelect: () => void;
   onDragChange: (dragging: boolean) => void;
   onMove: (updated: DesignModule) => void;
@@ -390,6 +406,7 @@ function FurnitureMesh({
           <mesh position={[0, -H * 0.15, 0]} castShadow receiveShadow>
             <boxGeometry args={[L, H * 0.7, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Headboard */}
           <mesh
@@ -399,21 +416,25 @@ function FurnitureMesh({
           >
             <boxGeometry args={[0.08, H * 1.4, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Kasur */}
           <mesh position={[0.04, H * 0.35, 0]} castShadow receiveShadow>
             <boxGeometry args={[L - 0.1, H * 0.45, W - 0.06]} />
             <meshStandardMaterial color="#e2e8f0" roughness={0.85} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Bantal */}
           <mesh position={[-L / 2 + 0.28, H * 0.63, -W * 0.22]} castShadow>
             <boxGeometry args={[0.32, 0.1, W * 0.34]} />
             <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {W >= 1.4 ? (
             <mesh position={[-L / 2 + 0.28, H * 0.63, W * 0.22]} castShadow>
               <boxGeometry args={[0.32, 0.1, W * 0.34]} />
               <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+              <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ) : null}
         </group>
@@ -423,16 +444,54 @@ function FurnitureMesh({
           <mesh position={[0, 0, -W * 0.25]} castShadow receiveShadow>
             <boxGeometry args={[L, H, 0.06]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Ambalan / Rak Tipis Atas */}
+          <mesh
+            position={[0, H * 0.32, -W * 0.25 + 0.12]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[L * 0.72, 0.035, 0.22]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Credenza Bawah */}
           <mesh position={[0, -H / 2 + 0.22, 0.05]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.44, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
+          {/* Detail Panel Laci Depan Credenza */}
+          {Array.from({ length: Math.max(2, Math.round(L / 0.65)) }).map(
+            (_, idx, arr) => {
+              const drawerCount = arr.length;
+              const drawerW = (L - 0.04) / drawerCount;
+              const drawerX = -L / 2 + 0.02 + drawerW * (idx + 0.5);
+              return (
+                <mesh
+                  key={idx}
+                  position={[drawerX, -H / 2 + 0.22, 0.05 + W / 2 + 0.008]}
+                  castShadow
+                >
+                  <boxGeometry args={[drawerW - 0.015, 0.38, 0.016]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              );
+            },
+          )}
           {/* Layar TV */}
-          <mesh position={[0, 0.1, -W * 0.25 + 0.06]} castShadow>
-            <boxGeometry args={[Math.min(L * 0.65, 1.55), Math.min(H * 0.42, 0.85), 0.04]} />
+          <mesh position={[0, 0.04, -W * 0.25 + 0.06]} castShadow>
+            <boxGeometry
+              args={[
+                Math.min(L * 0.62, 1.5),
+                Math.min(H * 0.38, 0.82),
+                0.04,
+              ]}
+            />
             <meshStandardMaterial color="#0f172a" roughness={0.25} metalness={0.4} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
         </group>
       ) : mod.type === 'partisi_kisi' ? (
@@ -441,22 +500,40 @@ function FurnitureMesh({
           <mesh position={[0, H / 2 - 0.025, 0]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.05, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           <mesh position={[0, -H / 2 + 0.025, 0]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.05, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
-          {/* Bilah Kisi-Kisi Vertikal */}
-          {Array.from({ length: Math.max(4, Math.floor(L / 0.12)) }).map((_, idx, arr) => {
-            const count = arr.length;
-            const slatX = -L / 2 + 0.04 + ((L - 0.08) * idx) / Math.max(1, count - 1);
-            return (
-              <mesh key={idx} position={[slatX, 0, 0]} castShadow receiveShadow>
-                <boxGeometry args={[0.04, H - 0.08, W * 0.78]} />
-                <meshStandardMaterial {...materialProps} />
-              </mesh>
-            );
-          })}
+          {/* Bingkai Tiang Kiri & Kanan */}
+          <mesh position={[-L / 2 + 0.025, 0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.05, H - 0.1, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          <mesh position={[L / 2 - 0.025, 0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.05, H - 0.1, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Bilah Kisi-Kisi Vertikal Berongga (otomatis menyesuaikan panjang) */}
+          {(() => {
+            const innerSpan = Math.max(0.2, L - 0.1);
+            const slatCount = Math.max(3, Math.floor(innerSpan / 0.095));
+            const step = innerSpan / (slatCount + 1);
+            return Array.from({ length: slatCount }).map((_, idx) => {
+              const slatX = -innerSpan / 2 + step * (idx + 1);
+              return (
+                <mesh key={idx} position={[slatX, 0, 0]} castShadow receiveShadow>
+                  <boxGeometry args={[0.04, H - 0.1, W * 0.78]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              );
+            });
+          })()}
         </group>
       ) : mod.type === 'rak_pajangan' ? (
         <group>
@@ -464,26 +541,31 @@ function FurnitureMesh({
           <mesh position={[0, 0, -W / 2 + 0.015]} castShadow receiveShadow>
             <boxGeometry args={[L, H, 0.03]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Sisi Kiri & Kanan */}
           <mesh position={[-L / 2 + 0.02, 0, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.04, H, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           <mesh position={[L / 2 - 0.02, 0, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.04, H, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Kabinet Tertutup Bawah */}
           <mesh position={[0, -H / 2 + H * 0.16, 0]} castShadow receiveShadow>
             <boxGeometry args={[L - 0.04, H * 0.32, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* 4 Ambalan Rak Display */}
           {[0.32, 0.52, 0.72, 0.96].map((frac, idx) => (
             <mesh key={idx} position={[0, -H / 2 + H * frac, 0]} castShadow receiveShadow>
               <boxGeometry args={[L - 0.06, 0.035, W - 0.02]} />
               <meshStandardMaterial {...materialProps} />
+              <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ))}
         </group>
@@ -493,11 +575,13 @@ function FurnitureMesh({
           <mesh position={[0, H / 2 - 0.025, 0]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.05, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Rak Bawah Meja Kopi */}
           <mesh position={[0, -H / 2 + 0.12, 0]} castShadow receiveShadow>
             <boxGeometry args={[L * 0.88, 0.03, W * 0.84]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* 4 Kaki Meja */}
           {[
@@ -508,7 +592,8 @@ function FurnitureMesh({
           ].map(([lx, lz], idx) => (
             <mesh key={idx} position={[lx, -0.02, lz]} castShadow receiveShadow>
               <boxGeometry args={[0.05, H - 0.04, 0.05]} />
-              <meshStandardMaterial color="#1e293b" roughness={0.4} metalness={0.3} />
+              <meshStandardMaterial color="#334155" roughness={0.4} metalness={0.2} />
+              <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ))}
         </group>
@@ -518,6 +603,7 @@ function FurnitureMesh({
           <mesh castShadow receiveShadow>
             <boxGeometry args={[L, H, W]} />
             <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
           </mesh>
 
           {/* Top Table aksen untuk kabinet bawah, meja island & meja TV panjang */}
@@ -526,20 +612,24 @@ function FurnitureMesh({
           mod.type === 'meja_tv_panjang' ? (
             <mesh position={[0, H / 2 + 0.015, 0]} castShadow receiveShadow>
               <boxGeometry args={[L + 0.02, 0.03, W + 0.02]} />
-              <meshStandardMaterial color="#cbd5e1" roughness={0.3} metalness={0.15} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+              <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ) : null}
 
-          {/* Garis pembagi pintu di sisi depan agar terlihat realistis */}
-          {Array.from({ length: Math.max(0, doorCount - 1) }).map((_, idx) => {
-            const xOffset = -L / 2 + ((idx + 1) * L) / doorCount;
+          {/* Panel Pintu Depan dengan Garis Tepi SketchUp agar pembagian daun pintu tegas */}
+          {Array.from({ length: doorCount }).map((_, idx) => {
+            const panelW = (L - 0.02) / doorCount;
+            const panelX = -L / 2 + 0.01 + panelW * (idx + 0.5);
             return (
               <mesh
                 key={idx}
-                position={[xOffset, 0, W / 2 + 0.004]}
+                position={[panelX, 0, W / 2 + 0.008]}
+                castShadow
               >
-                <boxGeometry args={[0.008, H * 0.9, 0.006]} />
-                <meshStandardMaterial color="#0f172a" roughness={0.6} />
+                <boxGeometry args={[panelW - 0.012, H - 0.04, 0.016]} />
+                <meshStandardMaterial {...materialProps} />
+                <SketchUpEdges enabled={sketchupMode} />
               </mesh>
             );
           })}
@@ -590,6 +680,7 @@ export function Interior3DCanvas({
   hplCatalog,
   selectedModuleId,
   readOnly = false,
+  sketchupMode = true,
   cameraPreset,
   onSelectModule,
   onUpdateModule,
@@ -615,16 +706,17 @@ export function Interior3DCanvas({
         onPointerMissed={() => onSelectModule?.(null)}
       >
         <color attach="background" args={['#0b1120']} />
-        <ambientLight intensity={0.75} />
+        <ambientLight intensity={1.05} />
+        <hemisphereLight args={['#f8fafc', '#334155', 0.35]} />
         <directionalLight
           position={[5, 8, 6]}
-          intensity={1.15}
+          intensity={1.35}
           castShadow
           shadow-mapSize={[1024, 1024]}
         />
-        <directionalLight position={[-4, 5, -3]} intensity={0.45} />
+        <directionalLight position={[-4, 6, -3]} intensity={0.65} />
 
-        <RoomShell room={room} />
+        <RoomShell room={room} sketchupMode={sketchupMode} />
 
         {modules.map((mod) => (
           <FurnitureMesh
@@ -634,6 +726,7 @@ export function Interior3DCanvas({
             room={room}
             isSelected={selectedModuleId === mod.id}
             readOnly={readOnly}
+            sketchupMode={sketchupMode}
             onSelect={() => onSelectModule?.(mod.id)}
             onDragChange={setIsDragging}
             onMove={(updated) => onUpdateModule?.(updated)}

@@ -55,6 +55,7 @@ export function PreviewClient({
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(
     project.design_data[0]?.id ?? null,
   );
+  const [sketchupMode, setSketchupMode] = useState(true);
   const [cameraPreset, setCameraPreset] = useState<{
     mode: CameraPreset;
     seq: number;
@@ -128,6 +129,7 @@ export function PreviewClient({
                 hplCatalog={hplCatalog}
                 selectedModuleId={selectedModuleId}
                 readOnly
+                sketchupMode={sketchupMode}
                 cameraPreset={cameraPreset}
                 onSelectModule={setSelectedModuleId}
               />
@@ -158,6 +160,18 @@ export function PreviewClient({
                     {cam.label}
                   </button>
                 ))}
+
+                <button
+                  type="button"
+                  onClick={() => setSketchupMode((prev) => !prev)}
+                  className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur transition ${
+                    sketchupMode
+                      ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                      : 'border-slate-700/80 bg-slate-950/75 text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  }`}
+                >
+                  Mode SketchUp (Garis Tepi): {sketchupMode ? 'ON' : 'OFF'}
+                </button>
               </div>
 
               <div className="pointer-events-none absolute right-3 bottom-3 left-3 text-[11px] text-slate-300">
