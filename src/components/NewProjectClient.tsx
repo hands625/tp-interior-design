@@ -141,7 +141,7 @@ export function NewProjectClient() {
             <span className="text-xs font-medium text-slate-300">
               Jenis Ruangan
             </span>
-            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {ROOM_TYPES.map((rt) => (
                 <button
                   key={rt}

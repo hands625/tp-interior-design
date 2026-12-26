@@ -1,4 +1,8 @@
-export type RoomType = 'Dapur' | 'Kamar Tidur' | 'Ruang Keluarga';
+export type RoomType =
+  | 'Dapur'
+  | 'Kamar Tidur'
+  | 'Ruang Keluarga'
+  | 'Kantor & Komersial';
 
 export type ProjectStatus = 'Draft' | 'Survei' | 'Penawaran' | 'Deal' | 'Batal';
 
@@ -40,6 +44,11 @@ export type ModuleType =
   | 'rak_pajangan'
   | 'kabinet_bawah_tangga'
   | 'meja_kopi'
+  | 'meja_resepsionis'
+  | 'meja_kubikel'
+  | 'lemari_arsip'
+  | 'meja_meeting'
+  | 'rak_display'
   | 'custom_box'
   | 'custom_ambalan'
   | 'custom_tiang';

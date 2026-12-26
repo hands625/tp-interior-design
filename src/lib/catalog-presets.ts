@@ -7,7 +7,12 @@ import type {
   RoomType,
 } from '@/types/interior';
 
-export const ROOM_TYPES: RoomType[] = ['Dapur', 'Kamar Tidur', 'Ruang Keluarga'];
+export const ROOM_TYPES: RoomType[] = [
+  'Dapur',
+  'Kamar Tidur',
+  'Ruang Keluarga',
+  'Kantor & Komersial',
+];
 
 export type PresetCategory = RoomType | 'Custom Bebas';
 
@@ -15,6 +20,7 @@ export const PRESET_CATEGORIES: Array<{ id: PresetCategory; label: string }> = [
   { id: 'Dapur', label: 'Dapur' },
   { id: 'Kamar Tidur', label: 'Kamar Tidur' },
   { id: 'Ruang Keluarga', label: 'Ruang Keluarga' },
+  { id: 'Kantor & Komersial', label: 'Kantor & Komersial' },
   { id: 'Custom Bebas', label: 'Custom Bebas' },
 ];
 
@@ -322,6 +328,78 @@ export const MODULE_PRESETS: ModulePreset[] = [
     variants: [
       { name: 'Pilar 10×10', length: 10, width: 10, height: 240 },
       { name: 'Kisi 5×10', length: 5, width: 10, height: 240 },
+    ],
+  },
+
+  // === KATEGORI KANTOR & KOMERSIAL ===
+  {
+    type: 'meja_resepsionis',
+    category: 'Kantor & Komersial',
+    label: 'Meja Resepsionis / Nurse Station',
+    description: 'Konter lobi kantor / rumah sakit dengan panel depan HPL',
+    defaultLength: 240,
+    defaultWidth: 70,
+    defaultHeight: 110,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 2.4m', length: 240, width: 70, height: 110 },
+      { name: 'Compact 1.8m', length: 180, width: 70, height: 110 },
+    ],
+  },
+  {
+    type: 'meja_kubikel',
+    category: 'Kantor & Komersial',
+    label: 'Meja Kerja Staff / Kubikel',
+    description: 'Meja kerja kantor lengkap sekat pembatas depan/samping HPL',
+    defaultLength: 140,
+    defaultWidth: 60,
+    defaultHeight: 75,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Staff 1.4m', length: 140, width: 60, height: 75 },
+      { name: 'Compact 1.2m', length: 120, width: 60, height: 75 },
+    ],
+  },
+  {
+    type: 'lemari_arsip',
+    category: 'Kantor & Komersial',
+    label: 'Lemari Arsip / Kabinet Dokumen Tinggi',
+    description: 'Kabinet tinggi multi-pintu untuk berkas kantor & rekam medis',
+    defaultLength: 120,
+    defaultWidth: 45,
+    defaultHeight: 210,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1.2m', length: 120, width: 45, height: 210 },
+      { name: 'Besar 1.8m', length: 180, width: 45, height: 210 },
+    ],
+  },
+  {
+    type: 'meja_meeting',
+    category: 'Kantor & Komersial',
+    label: 'Meja Meeting / Rapat Panjang',
+    description: 'Meja rapat kapasitas besar finishing HPL',
+    defaultLength: 240,
+    defaultWidth: 110,
+    defaultHeight: 75,
+    defaultElevation: 0,
+    variants: [
+      { name: '8 Orang (2.4m)', length: 240, width: 110, height: 75 },
+      { name: '12 Orang (3.2m)', length: 320, width: 120, height: 75 },
+    ],
+  },
+  {
+    type: 'rak_display',
+    category: 'Kantor & Komersial',
+    label: 'Rak Display / Etalase Apotek & Toko',
+    description: 'Rak susun bertingkat terbuka untuk produk retail & apotek',
+    defaultLength: 120,
+    defaultWidth: 40,
+    defaultHeight: 200,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1.2m', length: 120, width: 40, height: 200 },
+      { name: 'Lebar 1.6m', length: 160, width: 40, height: 200 },
     ],
   },
 ];
