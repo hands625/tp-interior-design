@@ -102,6 +102,7 @@ export function ProjectStudioClient({
   const [presetCategory, setPresetCategory] = useState<PresetCategory | 'Semua'>(
     initialProject.room_type,
   );
+  const [hplTarget, setHplTarget] = useState<'primary' | 'accent'>('primary');
   const [sketchupMode, setSketchupMode] = useState(true);
   const [cameraPreset, setCameraPreset] = useState<{
     mode: CameraPreset;
@@ -195,14 +196,49 @@ export function ProjectStudioClient({
     handleUpdateModule(updated);
   };
 
-  const handleRotate90 = () => {
+  const handleRotateBy = (deltaDeg: number) => {
     if (!selectedModule) return;
     const updated = constrainAndSnapModule(
-      { ...selectedModule, rotationY: (selectedModule.rotationY + 90) % 360 },
+      { ...selectedModule, rotationY: (selectedModule.rotationY + deltaDeg) % 360 },
       project.room_dimensions,
-      true,
+      false,
     );
     handleUpdateModule(updated);
+  };
+
+  const handleDuplicateSelectedModule = () => {
+    if (!selectedModule) return;
+    const halfRoomX = project.room_dimensions.length / 2;
+    const shiftRightX = selectedModule.x + selectedModule.length;
+    const shiftLeftX = selectedModule.x - selectedModule.length;
+    let nextX = selectedModule.x + 25;
+    let nextZ = selectedModule.z;
+
+    if (shiftRightX + selectedModule.length / 2 <= halfRoomX) {
+      nextX = shiftRightX;
+    } else if (shiftLeftX - selectedModule.length / 2 >= -halfRoomX) {
+      nextX = shiftLeftX;
+    } else {
+      nextZ = selectedModule.z + 25;
+    }
+
+    const cloned = constrainAndSnapModule(
+      {
+        ...selectedModule,
+        id: `mod-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        x: nextX,
+        z: nextZ,
+      },
+      project.room_dimensions,
+      false,
+    );
+
+    setProject((prev) => ({
+      ...prev,
+      design_data: [...prev.design_data, cloned],
+    }));
+    setSelectedModuleId(cloned.id);
+    showToast(`"${selectedModule.label}" berhasil diduplikat.`, 'success');
   };
 
   const handleDeleteSelectedModule = async () => {
@@ -634,7 +670,7 @@ export function ProjectStudioClient({
                 {/* Editor Modul Terpilih */}
                 {selectedModule ? (
                   <div className="rounded-2xl border border-amber-500/40 bg-slate-900 p-3.5">
-                    <div className="mb-3 flex items-center justify-between">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="text-[11px] font-semibold tracking-wider text-amber-400 uppercase">
                           Modul Terpilih
@@ -643,14 +679,24 @@ export function ProjectStudioClient({
                           {selectedModule.label}
                         </h3>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleDeleteSelectedModule}
-                        className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Hapus</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleDuplicateSelectedModule}
+                          className="flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Duplikat</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDeleteSelectedModule}
+                          className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
                     </div>
 
                     {/* Input Dimensi P x L x T (cm) */}
@@ -711,104 +757,136 @@ export function ProjectStudioClient({
                       </label>
                     </div>
 
-                    {/* Kontrol Posisi Y (Ketinggian dari lantai dalam cm) untuk menumpuk & rak melayang */}
-                    <div className="mt-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-slate-300">
-                          Posisi Y / Tinggi dari Lantai (cm)
-                        </span>
-                        <div className="flex items-center gap-1.5">
+                    {/* Kontrol Geser Presisi X, Y, Z & Rotasi (Input Angka + Tombol +/- 5cm & +/- 1cm) */}
+                    <div className="mt-3 space-y-2.5 border-t border-slate-800 pt-3">
+                      {(
+                        [
+                          {
+                            axis: 'x' as const,
+                            label: 'Posisi X (Kiri - Kanan)',
+                            min: -Math.round(project.room_dimensions.length / 2),
+                            max: Math.round(project.room_dimensions.length / 2),
+                            value: selectedModule.x,
+                          },
+                          {
+                            axis: 'y' as const,
+                            label: 'Posisi Y (Tinggi dari Lantai)',
+                            min: 0,
+                            max: Math.max(
+                              0,
+                              project.room_dimensions.height - selectedModule.height,
+                            ),
+                            value: selectedModule.y,
+                          },
+                          {
+                            axis: 'z' as const,
+                            label: 'Posisi Z (Maju - Mundur)',
+                            min: -Math.round(project.room_dimensions.width / 2),
+                            max: Math.round(project.room_dimensions.width / 2),
+                            value: selectedModule.z,
+                          },
+                        ] as const
+                      ).map((ctrl) => (
+                        <div
+                          key={ctrl.axis}
+                          className="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-slate-300">
+                              {ctrl.label}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {[-5, -1].map((delta) => (
+                                <button
+                                  key={delta}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateModule({
+                                      ...selectedModule,
+                                      [ctrl.axis]: ctrl.value + delta,
+                                    })
+                                  }
+                                  className="rounded-md border border-slate-700 bg-slate-800 px-1.5 py-1 text-[10px] font-semibold text-slate-200 transition hover:bg-slate-700"
+                                >
+                                  {delta}
+                                </button>
+                              ))}
+                              <input
+                                type="number"
+                                min={ctrl.min}
+                                max={ctrl.max}
+                                value={ctrl.value}
+                                onChange={(e) =>
+                                  handleUpdateModule({
+                                    ...selectedModule,
+                                    [ctrl.axis]: Number(e.target.value),
+                                  })
+                                }
+                                className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-center text-xs text-white focus:border-amber-500 focus:outline-none"
+                              />
+                              {[1, 5].map((delta) => (
+                                <button
+                                  key={delta}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateModule({
+                                      ...selectedModule,
+                                      [ctrl.axis]: ctrl.value + delta,
+                                    })
+                                  }
+                                  className="rounded-md border border-slate-700 bg-slate-800 px-1.5 py-1 text-[10px] font-semibold text-slate-200 transition hover:bg-slate-700"
+                                >
+                                  +{delta}
+                                </button>
+                              ))}
+                              {ctrl.axis === 'y' ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateModule({
+                                      ...selectedModule,
+                                      y: 0,
+                                    })
+                                  }
+                                  className="ml-0.5 rounded-md border border-slate-700 bg-slate-800 px-1.5 py-1 text-[10px] font-medium text-amber-300 transition hover:bg-slate-700"
+                                >
+                                  0
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
                           <input
-                            type="number"
-                            min={0}
-                            max={Math.max(0, project.room_dimensions.height - selectedModule.height)}
-                            value={selectedModule.y}
+                            type="range"
+                            min={ctrl.min}
+                            max={ctrl.max}
+                            value={ctrl.value}
                             onChange={(e) =>
                               handleUpdateModule({
                                 ...selectedModule,
-                                y: Number(e.target.value),
+                                [ctrl.axis]: Number(e.target.value),
                               })
                             }
-                            className="w-18 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-right text-xs text-white focus:border-amber-500 focus:outline-none"
+                            className="mt-1.5 w-full accent-amber-500"
                           />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleUpdateModule({
-                                ...selectedModule,
-                                y: 0,
-                              })
-                            }
-                            className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white"
-                          >
-                            Lantai (0)
-                          </button>
                         </div>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={Math.max(0, project.room_dimensions.height - selectedModule.height)}
-                        value={selectedModule.y}
-                        onChange={(e) =>
-                          handleUpdateModule({
-                            ...selectedModule,
-                            y: Number(e.target.value),
-                          })
-                        }
-                        className="mt-1.5 w-full accent-amber-500"
-                      />
-                    </div>
-
-                    {/* Kontrol Posisi & Rotasi Ramah Sentuhan */}
-                    <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
-                      <div className="grid grid-cols-2 gap-2">
-                        <label className="block">
-                          <span className="text-[11px] text-slate-400">
-                            Geser Kiri-Kanan (X): {selectedModule.x} cm
-                          </span>
-                          <input
-                            type="range"
-                            min={-Math.round(project.room_dimensions.length / 2)}
-                            max={Math.round(project.room_dimensions.length / 2)}
-                            value={selectedModule.x}
-                            onChange={(e) =>
-                              handleUpdateModule({
-                                ...selectedModule,
-                                x: Number(e.target.value),
-                              })
-                            }
-                            className="mt-1 w-full accent-amber-500"
-                          />
-                        </label>
-                        <label className="block">
-                          <span className="text-[11px] text-slate-400">
-                            Geser Depan-Belakang (Z): {selectedModule.z} cm
-                          </span>
-                          <input
-                            type="range"
-                            min={-Math.round(project.room_dimensions.width / 2)}
-                            max={Math.round(project.room_dimensions.width / 2)}
-                            value={selectedModule.z}
-                            onChange={(e) =>
-                              handleUpdateModule({
-                                ...selectedModule,
-                                z: Number(e.target.value),
-                              })
-                            }
-                            className="mt-1 w-full accent-amber-500"
-                          />
-                        </label>
-                      </div>
+                      ))}
 
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         <button
                           type="button"
-                          onClick={handleRotate90}
+                          onClick={() => handleRotateBy(45)}
                           className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-slate-700"
                         >
                           <RotateCw className="h-3.5 w-3.5 text-amber-400" />
-                          <span>Putar 90° ({selectedModule.rotationY}°)</span>
+                          <span>+45°</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRotateBy(90)}
+                          className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-slate-700"
+                        >
+                          <RotateCw className="h-3.5 w-3.5 text-amber-400" />
+                          <span>+90° ({selectedModule.rotationY}°)</span>
                         </button>
                         <button
                           type="button"
@@ -835,17 +913,73 @@ export function ProjectStudioClient({
               </div>
             ) : null}
 
-            {/* TAB 2: KATALOG MOTIF HPL */}
+            {/* TAB 2: KATALOG MOTIF HPL (DUKUNG 2-TONE) */}
             {activeTab === 'hpl' ? (
               <div className="space-y-3">
                 <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs text-slate-300">
                   {selectedModule ? (
-                    <span>
-                      Mengganti motif HPL untuk:{' '}
-                      <strong className="text-amber-300">
-                        {selectedModule.label} ({selectedModule.length} cm)
-                      </strong>
-                    </span>
+                    <div className="space-y-2">
+                      <div>
+                        Mengatur HPL untuk:{' '}
+                        <strong className="text-amber-300">
+                          {selectedModule.label} ({selectedModule.length} cm)
+                        </strong>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setHplTarget('primary')}
+                          className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
+                            hplTarget === 'primary'
+                              ? 'border-amber-500 bg-amber-500/20 text-amber-200'
+                              : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          <div>Motif Utama</div>
+                          <div className="text-[10px] font-normal opacity-80">
+                            Bodi / Panel Belakang
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHplTarget('accent')}
+                          className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
+                            hplTarget === 'accent'
+                              ? 'border-amber-500 bg-amber-500/20 text-amber-200'
+                              : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          <div>Motif Aksen (2-Tone)</div>
+                          <div className="text-[10px] font-normal opacity-80">
+                            Top Table / Pintu / Laci
+                          </div>
+                        </button>
+                      </div>
+                      {selectedModule.accentHplId &&
+                      selectedModule.accentHplId !== selectedModule.hplId ? (
+                        <div className="flex items-center justify-between pt-0.5 text-[11px]">
+                          <span className="text-emerald-300">
+                            Kombinasi 2-Tone aktif
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleUpdateModule({
+                                ...selectedModule,
+                                accentHplId: undefined,
+                              });
+                              showToast(
+                                'Motif aksen disamakan kembali (1 warna).',
+                                'info',
+                              );
+                            }}
+                            className="text-amber-400 hover:underline"
+                          >
+                            Reset 1 Warna
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
                   ) : (
                     <span className="text-amber-300">
                       Ketuk salah satu modul mebel di layar 3D terlebih dahulu untuk mengganti motif HPL-nya.
@@ -855,7 +989,11 @@ export function ProjectStudioClient({
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
                   {hplCatalog.map((item) => {
-                    const isUsed = selectedModule?.hplId === item.id;
+                    const activeId =
+                      hplTarget === 'accent'
+                        ? selectedModule?.accentHplId ?? selectedModule?.hplId
+                        : selectedModule?.hplId;
+                    const isUsed = activeId === item.id;
                     const swatch = getHplSwatchColor(item);
 
                     return (
@@ -865,14 +1003,25 @@ export function ProjectStudioClient({
                         disabled={!selectedModule}
                         onClick={() => {
                           if (!selectedModule) return;
-                          handleUpdateModule({
-                            ...selectedModule,
-                            hplId: item.id,
-                          });
-                          showToast(
-                            `Motif ${item.name} diterapkan pada ${selectedModule.label}.`,
-                            'success',
-                          );
+                          if (hplTarget === 'accent') {
+                            handleUpdateModule({
+                              ...selectedModule,
+                              accentHplId: item.id,
+                            });
+                            showToast(
+                              `Motif aksen ${item.name} diterapkan pada ${selectedModule.label}.`,
+                              'success',
+                            );
+                          } else {
+                            handleUpdateModule({
+                              ...selectedModule,
+                              hplId: item.id,
+                            });
+                            showToast(
+                              `Motif utama ${item.name} diterapkan pada ${selectedModule.label}.`,
+                              'success',
+                            );
+                          }
                         }}
                         className={`flex items-center gap-3 rounded-xl border p-2.5 text-left transition ${
                           isUsed

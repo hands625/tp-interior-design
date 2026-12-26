@@ -71,6 +71,10 @@ export function calculateRabSummary(
 
   const moduleRows: ModuleRabRow[] = (modules || []).map((mod) => {
     const hpl = hplById.get(mod.hplId) ?? fallbackHpl;
+    const accentHpl =
+      mod.accentHplId && mod.accentHplId !== mod.hplId
+        ? hplById.get(mod.accentHplId)
+        : undefined;
     const lengthCm = Math.max(1, Number(mod.length) || 0);
     const heightCm = Math.max(1, Number(mod.height) || 0);
     const isAreaBased = mod.type === 'wall_panel_kisi';
@@ -81,6 +85,13 @@ export function calculateRabSummary(
     const pricePerMeter = Number(hpl?.price_per_meter ?? 0);
     const subtotal = Math.round(quantity * pricePerMeter);
 
+    const hplCode = accentHpl
+      ? `${hpl?.code ?? '-'} / ${accentHpl.code}`
+      : (hpl?.code ?? '-');
+    const hplName = accentHpl
+      ? `${hpl?.name ?? '-'} + Aksen ${accentHpl.name}`
+      : (hpl?.name ?? 'Belum dipilih');
+
     return {
       moduleId: mod.id,
       label: mod.label,
@@ -88,8 +99,8 @@ export function calculateRabSummary(
       dimensionsText: `${mod.length} × ${mod.width} × ${mod.height} cm`,
       meters: quantity,
       unitLabel,
-      hplCode: hpl?.code ?? '-',
-      hplName: hpl?.name ?? 'Belum dipilih',
+      hplCode,
+      hplName,
       pricePerMeter,
       subtotal,
     };

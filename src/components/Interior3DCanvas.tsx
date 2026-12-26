@@ -300,6 +300,7 @@ function RoomShell({
 function FurnitureMesh({
   mod,
   hpl,
+  accentHpl,
   room,
   isSelected,
   readOnly,
@@ -310,6 +311,7 @@ function FurnitureMesh({
 }: {
   mod: DesignModule;
   hpl: HplItem | undefined;
+  accentHpl: HplItem | undefined;
   room: RoomDimensions;
   isSelected: boolean;
   readOnly: boolean;
@@ -324,6 +326,12 @@ function FurnitureMesh({
   const dragOffset = useRef(new THREE.Vector3());
 
   const materialProps = useTiledHplMaterialProps(hpl, mod.length, mod.height);
+  const accentMaterialProps = useTiledHplMaterialProps(
+    accentHpl ?? hpl,
+    mod.length,
+    mod.height,
+  );
+  const hasCustomAccent = Boolean(accentHpl && accentHpl.id !== hpl?.id);
 
   const L = mod.length / 100;
   const W = mod.width / 100;
@@ -473,7 +481,11 @@ function FurnitureMesh({
                   receiveShadow
                 >
                   <boxGeometry args={[L + 0.02, 0.03, armDepth + 0.02]} />
-                  <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+                  {hasCustomAccent ? (
+                    <meshStandardMaterial {...accentMaterialProps} />
+                  ) : (
+                    <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+                  )}
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
                 {/* Sayap Kiri */}
@@ -492,7 +504,11 @@ function FurnitureMesh({
                   receiveShadow
                 >
                   <boxGeometry args={[armDepth + 0.02, 0.03, sideLen + 0.02]} />
-                  <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+                  {hasCustomAccent ? (
+                    <meshStandardMaterial {...accentMaterialProps} />
+                  ) : (
+                    <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+                  )}
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
               </>
@@ -509,7 +525,7 @@ function FurnitureMesh({
           {/* Pintu Atas */}
           <mesh position={[0, H * 0.3, W / 2 + 0.008]} castShadow>
             <boxGeometry args={[L - 0.03, H * 0.36, 0.016]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Ceruk Kaca Oven / Microwave */}
@@ -521,7 +537,7 @@ function FurnitureMesh({
           {/* Pintu Bawah */}
           <mesh position={[0, -H * 0.3, W / 2 + 0.008]} castShadow>
             <boxGeometry args={[L - 0.03, H * 0.36, 0.016]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
         </group>
@@ -541,13 +557,13 @@ function FurnitureMesh({
                 {/* Pintu Utama Bawah */}
                 <mesh position={[panelX, -H * 0.14, W / 2 + 0.008]} castShadow>
                   <boxGeometry args={[panelW - 0.012, H * 0.68, 0.016]} />
-                  <meshStandardMaterial {...materialProps} />
+                  <meshStandardMaterial {...accentMaterialProps} />
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
                 {/* Pintu Top Cabinet Atas */}
                 <mesh position={[panelX, H * 0.36, W / 2 + 0.008]} castShadow>
                   <boxGeometry args={[panelW - 0.012, H * 0.25, 0.016]} />
-                  <meshStandardMaterial {...materialProps} />
+                  <meshStandardMaterial {...accentMaterialProps} />
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
               </group>
@@ -565,7 +581,7 @@ function FurnitureMesh({
           {[-L / 4, L / 4].map((dx, idx) => (
             <mesh key={idx} position={[dx, -H / 2 + 0.11, W / 2 + 0.008]} castShadow>
               <boxGeometry args={[L / 2 - 0.025, 0.18, 0.016]} />
-              <meshStandardMaterial {...materialProps} />
+              <meshStandardMaterial {...accentMaterialProps} />
               <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ))}
@@ -591,7 +607,7 @@ function FurnitureMesh({
           {[-H * 0.24, H * 0.22].map((dy, idx) => (
             <mesh key={idx} position={[0, dy, W / 2 + 0.008]} castShadow>
               <boxGeometry args={[L - 0.03, H * 0.42, 0.016]} />
-              <meshStandardMaterial {...materialProps} />
+              <meshStandardMaterial {...accentMaterialProps} />
               <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ))}
@@ -650,7 +666,7 @@ function FurnitureMesh({
                     castShadow
                   >
                     <boxGeometry args={[segW - 0.025, segH - 0.04, 0.016]} />
-                    <meshStandardMaterial {...materialProps} />
+                    <meshStandardMaterial {...accentMaterialProps} />
                     <SketchUpEdges enabled={sketchupMode} />
                   </mesh>
                 </group>
@@ -679,13 +695,17 @@ function FurnitureMesh({
           {/* Aksen Panel Depan Bergaris SketchUp */}
           <mesh position={[0, -0.02, W / 2 + 0.012]} castShadow>
             <boxGeometry args={[L * 0.86, H * 0.72, 0.02]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Top Konter Transaksi Atas */}
           <mesh position={[0, H / 2 - 0.02, W / 2 - 0.14]} castShadow receiveShadow>
             <boxGeometry args={[L + 0.04, 0.04, 0.32]} />
-            <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+            {hasCustomAccent ? (
+              <meshStandardMaterial {...accentMaterialProps} />
+            ) : (
+              <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+            )}
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Meja Kerja Dalam (ketinggian ~75 cm) */}
@@ -700,7 +720,7 @@ function FurnitureMesh({
           {/* Top Meja Kerja */}
           <mesh position={[0, H / 2 - 0.025, 0]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.05, W]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Panel Penutup Bawah (Modesty Panel) & Kaki Panel Kiri Kanan */}
@@ -752,12 +772,12 @@ function FurnitureMesh({
               <group key={idx}>
                 <mesh position={[panelX, H * 0.24, W / 2 + 0.008]} castShadow>
                   <boxGeometry args={[panelW - 0.014, H * 0.46, 0.016]} />
-                  <meshStandardMaterial {...materialProps} />
+                  <meshStandardMaterial {...accentMaterialProps} />
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
                 <mesh position={[panelX, -H * 0.25, W / 2 + 0.008]} castShadow>
                   <boxGeometry args={[panelW - 0.014, H * 0.46, 0.016]} />
-                  <meshStandardMaterial {...materialProps} />
+                  <meshStandardMaterial {...accentMaterialProps} />
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
               </group>
@@ -769,7 +789,7 @@ function FurnitureMesh({
           {/* Top Table Rapat Lebar */}
           <mesh position={[0, H / 2 - 0.025, 0]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.05, W]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* 2 Kaki Pedestal Kokoh + Balok Pengikat Tengah */}
@@ -808,7 +828,7 @@ function FurnitureMesh({
           {[0.04, 0.27, 0.5, 0.73, 0.98].map((frac, idx) => (
             <mesh key={idx} position={[0, -H / 2 + H * frac, 0]} castShadow receiveShadow>
               <boxGeometry args={[L - 0.05, 0.035, W - 0.01]} />
-              <meshStandardMaterial {...materialProps} />
+              <meshStandardMaterial {...accentMaterialProps} />
               <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ))}
@@ -838,13 +858,13 @@ function FurnitureMesh({
             receiveShadow
           >
             <boxGeometry args={[L * 0.72, 0.035, 0.22]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Credenza Bawah */}
           <mesh position={[0, -H / 2 + 0.22, 0.05]} castShadow receiveShadow>
             <boxGeometry args={[L, 0.44, W]} />
-            <meshStandardMaterial {...materialProps} />
+            <meshStandardMaterial {...accentMaterialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Detail Panel Laci Depan Credenza */}
@@ -860,7 +880,7 @@ function FurnitureMesh({
                   castShadow
                 >
                   <boxGeometry args={[drawerW - 0.015, 0.38, 0.016]} />
-                  <meshStandardMaterial {...materialProps} />
+                  <meshStandardMaterial {...accentMaterialProps} />
                   <SketchUpEdges enabled={sketchupMode} />
                 </mesh>
               );
@@ -997,7 +1017,11 @@ function FurnitureMesh({
           mod.type === 'meja_tv_panjang' ? (
             <mesh position={[0, H / 2 + 0.015, 0]} castShadow receiveShadow>
               <boxGeometry args={[L + 0.02, 0.03, W + 0.02]} />
-              <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+              {hasCustomAccent ? (
+                <meshStandardMaterial {...accentMaterialProps} />
+              ) : (
+                <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+              )}
               <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ) : null}
@@ -1013,7 +1037,7 @@ function FurnitureMesh({
                 castShadow
               >
                 <boxGeometry args={[panelW - 0.012, H - 0.04, 0.016]} />
-                <meshStandardMaterial {...materialProps} />
+                <meshStandardMaterial {...accentMaterialProps} />
                 <SketchUpEdges enabled={sketchupMode} />
               </mesh>
             );
@@ -1108,6 +1132,7 @@ export function Interior3DCanvas({
             key={mod.id}
             mod={mod}
             hpl={hplMap.get(mod.hplId) ?? hplCatalog[0]}
+            accentHpl={mod.accentHplId ? hplMap.get(mod.accentHplId) : undefined}
             room={room}
             isSelected={selectedModuleId === mod.id}
             readOnly={readOnly}

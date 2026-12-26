@@ -65,7 +65,8 @@ export interface DesignModule {
   y: number;      // Ketinggian alas bawah dari lantai (cm)
   z: number;      // Posisi Z relatif pusat lantai (cm)
   rotationY: number; // Rotasi horizontal dalam derajat (0 - 360)
-  hplId: string;  // Referensi ID ke hpl_catalog
+  hplId: string;  // Referensi ID motif utama (Bodi/Panel) ke hpl_catalog
+  accentHplId?: string; // Referensi ID opsional motif aksen (Top Table/Pintu/Laci)
 }
 
 export type AccessoryKey =
