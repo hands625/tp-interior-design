@@ -237,7 +237,7 @@ export async function exportProjectQuotationPdf(params: {
     { title: 'Modul Mebel', width: 46, align: 'left' as const },
     { title: 'Ukuran (P×L×T)', width: 34, align: 'left' as const },
     { title: 'Motif HPL', width: 46, align: 'left' as const },
-    { title: 'Meter', width: 17, align: 'right' as const },
+    { title: 'Volume', width: 17, align: 'right' as const },
     { title: 'Subtotal', width: 29, align: 'right' as const },
   ];
 
@@ -326,7 +326,7 @@ export async function exportProjectQuotationPdf(params: {
       doc.text(hplLines, cx + 2, y + 4.8);
       cx += modCols[3].width;
 
-      doc.text(`${row.meters} m`, cx + modCols[4].width - 2, y + 4.8, {
+      doc.text(`${row.meters} ${row.unitLabel}`, cx + modCols[4].width - 2, y + 4.8, {
         align: 'right',
       });
       cx += modCols[4].width;

@@ -39,9 +39,9 @@ export function constrainAndSnapModule(
   const safeRoomWidth = Math.max(100, Number(room.width) || 300);
   const safeRoomHeight = Math.max(180, Number(room.height) || 280);
 
-  const length = clampNumber(Number(mod.length) || 100, 20, safeRoomLength);
-  const width = clampNumber(Number(mod.width) || 50, 20, safeRoomWidth);
-  const height = clampNumber(Number(mod.height) || 80, 20, safeRoomHeight);
+  const length = clampNumber(Number(mod.length) || 100, 2, safeRoomLength);
+  const width = clampNumber(Number(mod.width) || 50, 2, safeRoomWidth);
+  const height = clampNumber(Number(mod.height) || 80, 2, safeRoomHeight);
   const rotationY = ((Number(mod.rotationY) || 0) % 360 + 360) % 360;
 
   const { effLength, effWidth } = getRotatedFootprint(length, width, rotationY);
@@ -70,11 +70,11 @@ export function constrainAndSnapModule(
     }
   }
 
-  // Snap-to-floor: modul lantai selalu menempel di Y=0, kabinet gantung boleh melayang sampai batas plafon
-  const y =
-    mod.type === 'kabinet_gantung'
-      ? clampNumber(Number(mod.y) || 150, 0, Math.max(0, safeRoomHeight - height))
-      : 0;
+  // Izinkan pengaturan ketinggian (Y) dari lantai (0) hingga batas plafon untuk semua modul
+  // agar kabinet dapat ditumpuk maupun dipasang melayang dengan presisi
+  const maxElevation = Math.max(0, safeRoomHeight - height);
+  const rawY = Number.isFinite(Number(mod.y)) ? Number(mod.y) : 0;
+  const y = clampNumber(rawY, 0, maxElevation);
 
   return {
     ...mod,

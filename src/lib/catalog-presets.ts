@@ -9,9 +9,18 @@ import type {
 
 export const ROOM_TYPES: RoomType[] = ['Dapur', 'Kamar Tidur', 'Ruang Keluarga'];
 
+export type PresetCategory = RoomType | 'Custom Bebas';
+
+export const PRESET_CATEGORIES: Array<{ id: PresetCategory; label: string }> = [
+  { id: 'Dapur', label: 'Dapur' },
+  { id: 'Kamar Tidur', label: 'Kamar Tidur' },
+  { id: 'Ruang Keluarga', label: 'Ruang Keluarga' },
+  { id: 'Custom Bebas', label: 'Custom Bebas' },
+];
+
 export interface ModulePreset {
   type: ModuleType;
-  category: RoomType;
+  category: PresetCategory;
   label: string;
   description: string;
   defaultLength: number;
@@ -27,18 +36,33 @@ export interface ModulePreset {
 }
 
 export const MODULE_PRESETS: ModulePreset[] = [
+  // === KATEGORI DAPUR ===
   {
     type: 'kabinet_bawah',
     category: 'Dapur',
-    label: 'Kabinet Bawah',
+    label: 'Kabinet Bawah Standar',
     description: 'Unit dasar dapur + pintu & laci',
-    defaultLength: 200,
+    defaultLength: 120,
     defaultWidth: 60,
-    defaultHeight: 85,
+    defaultHeight: 80,
     defaultElevation: 0,
     variants: [
-      { name: 'Standar 2m', length: 200, width: 60, height: 85 },
-      { name: 'Panjang 3m', length: 300, width: 60, height: 85 },
+      { name: 'Standar 1.2m', length: 120, width: 60, height: 80 },
+      { name: 'Panjang 2m', length: 200, width: 60, height: 80 },
+    ],
+  },
+  {
+    type: 'kabinet_bawah_l',
+    category: 'Dapur',
+    label: 'Kabinet Bawah Sudut L',
+    description: 'Unit pojok dapur bentuk huruf L',
+    defaultLength: 100,
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Sudut 100×100', length: 100, width: 100, height: 80 },
+      { name: 'Sudut 120×120', length: 120, width: 120, height: 80 },
     ],
   },
   {
@@ -46,84 +70,186 @@ export const MODULE_PRESETS: ModulePreset[] = [
     category: 'Dapur',
     label: 'Kabinet Gantung Atas',
     description: 'Kabinet dinding atas (melayang)',
-    defaultLength: 200,
-    defaultWidth: 38,
+    defaultLength: 120,
+    defaultWidth: 35,
     defaultHeight: 75,
     defaultElevation: 150,
     variants: [
-      { name: 'Standar 2m', length: 200, width: 38, height: 75 },
-      { name: 'Full Plafon', length: 200, width: 38, height: 100 },
+      { name: 'Standar 1.2m', length: 120, width: 35, height: 75 },
+      { name: 'Full Plafon', length: 120, width: 35, height: 100 },
+    ],
+  },
+  {
+    type: 'kabinet_tinggi',
+    category: 'Dapur',
+    label: 'Kabinet Tinggi / Kulkas & Oven',
+    description: 'Tower kabinet oven tanam & ruang kulkas',
+    defaultLength: 70,
+    defaultWidth: 60,
+    defaultHeight: 220,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Oven Tower 70', length: 70, width: 60, height: 220 },
+      { name: 'Kulkas Side 90', length: 90, width: 65, height: 220 },
     ],
   },
   {
     type: 'meja_island',
     category: 'Dapur',
-    label: 'Meja Island',
-    description: 'Meja tengah dapur multifungsi',
-    defaultLength: 180,
-    defaultWidth: 85,
-    defaultHeight: 90,
+    label: 'Meja Island / Mini Bar',
+    description: 'Meja tengah dapur & mini bar',
+    defaultLength: 150,
+    defaultWidth: 65,
+    defaultHeight: 85,
     defaultElevation: 0,
     variants: [
-      { name: 'Compact 1.5m', length: 150, width: 80, height: 90 },
-      { name: 'Standar 1.8m', length: 180, width: 85, height: 90 },
+      { name: 'Standar 1.5m', length: 150, width: 65, height: 85 },
+      { name: 'Lebar 1.8m', length: 180, width: 80, height: 90 },
     ],
   },
+
+  // === KATEGORI KAMAR TIDUR ===
   {
     type: 'lemari_pakaian',
     category: 'Kamar Tidur',
-    label: 'Lemari Pakaian',
-    description: 'Wardrobe HPL 2 atau 3 pintu',
-    defaultLength: 160,
+    label: 'Lemari Pakaian 2/3 Pintu',
+    description: 'Wardrobe HPL pintu swing / sliding',
+    defaultLength: 120,
     defaultWidth: 60,
-    defaultHeight: 220,
+    defaultHeight: 200,
     defaultElevation: 0,
     variants: [
-      { name: '2 Pintu', length: 120, width: 60, height: 220 },
-      { name: '3 Pintu', length: 180, width: 60, height: 220 },
+      { name: '2 Pintu (120)', length: 120, width: 60, height: 200 },
+      { name: '3 Pintu (180)', length: 180, width: 60, height: 200 },
+    ],
+  },
+  {
+    type: 'lemari_full_plafon',
+    category: 'Kamar Tidur',
+    label: 'Lemari Full Plafon / Top Cabinet',
+    description: 'Wardrobe tinggi penuh + kompartemen atas',
+    defaultLength: 160,
+    defaultWidth: 60,
+    defaultHeight: 270,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1.6m', length: 160, width: 60, height: 270 },
+      { name: 'Besar 2.2m', length: 220, width: 60, height: 270 },
     ],
   },
   {
     type: 'dipan_tidur',
     category: 'Kamar Tidur',
-    label: 'Dipan / Tempat Tidur',
-    description: 'Rangka tempat tidur + headboard',
-    defaultLength: 200,
-    defaultWidth: 160,
-    defaultHeight: 45,
+    label: 'Dipan Tempat Tidur + Headboard HPL',
+    description: 'Rangka kasur & panel sandaran kepala HPL',
+    defaultLength: 160,
+    defaultWidth: 200,
+    defaultHeight: 110,
     defaultElevation: 0,
     variants: [
-      { name: 'Single (100)', length: 200, width: 100, height: 45 },
-      { name: 'Queen (160)', length: 200, width: 160, height: 45 },
-      { name: 'King (180)', length: 200, width: 180, height: 45 },
+      { name: 'Single (100)', length: 100, width: 200, height: 110 },
+      { name: 'Queen (160)', length: 160, width: 200, height: 110 },
+      { name: 'King (180)', length: 180, width: 200, height: 110 },
     ],
   },
   {
-    type: 'backdrop_tv',
+    type: 'meja_rias_gantung',
     category: 'Kamar Tidur',
-    label: 'Backdrop TV',
-    description: 'Panel dinding TV & credenza',
-    defaultLength: 220,
+    label: 'Meja Rias / Kerja Gantung + Cermin',
+    description: 'Meja melayang dengan laci & panel cermin',
+    defaultLength: 100,
+    defaultWidth: 45,
+    defaultHeight: 150,
+    defaultElevation: 55,
+    variants: [
+      { name: 'Standar 1m', length: 100, width: 45, height: 150 },
+      { name: 'Compact 80cm', length: 80, width: 40, height: 140 },
+    ],
+  },
+  {
+    type: 'nakas_samping',
+    category: 'Kamar Tidur',
+    label: 'Nakas Samping Dipan',
+    description: 'Meja kecil samping tempat tidur 2 laci',
+    defaultLength: 45,
     defaultWidth: 40,
-    defaultHeight: 200,
+    defaultHeight: 50,
     defaultElevation: 0,
     variants: [
-      { name: 'Standar 1.8m', length: 180, width: 40, height: 190 },
-      { name: 'Besar 2.4m', length: 240, width: 45, height: 210 },
+      { name: 'Standar 45cm', length: 45, width: 40, height: 50 },
+      { name: 'Lebar 60cm', length: 60, width: 42, height: 50 },
+    ],
+  },
+
+  // === KATEGORI RUANG KELUARGA & WALL PANEL ===
+  {
+    type: 'wall_panel_kisi',
+    category: 'Ruang Keluarga',
+    label: 'Wall Panel Dinding Kisi-Kisi / Fluted',
+    description: 'Panel kisi-kisi rapat menempel dinding (hitung m²)',
+    defaultLength: 120,
+    defaultWidth: 5,
+    defaultHeight: 240,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Lebar 1.2m', length: 120, width: 5, height: 240 },
+      { name: 'Lebar 2.4m', length: 240, width: 5, height: 240 },
     ],
   },
   {
     type: 'backdrop_tv_credenza',
     category: 'Ruang Keluarga',
-    label: 'Backdrop TV & Credenza',
-    description: 'Panel dinding TV utama + kabinet bawah',
-    defaultLength: 240,
+    label: 'Backdrop TV Marmer/Kayu + Credenza',
+    description: 'Panel dinding TV utama + kabinet laci bawah',
+    defaultLength: 220,
     defaultWidth: 45,
     defaultHeight: 220,
     defaultElevation: 0,
     variants: [
-      { name: 'Standar 2.4m', length: 240, width: 45, height: 220 },
-      { name: 'Lebar 3m', length: 300, width: 45, height: 240 },
+      { name: 'Standar 2.2m', length: 220, width: 45, height: 220 },
+      { name: 'Lebar 2.8m', length: 280, width: 45, height: 240 },
+    ],
+  },
+  {
+    type: 'partisi_kisi',
+    category: 'Ruang Keluarga',
+    label: 'Partisi Sekat Ruangan Kisi-Kisi Berongga',
+    description: 'Sekat ruang modern bilah kayu berongga',
+    defaultLength: 120,
+    defaultWidth: 30,
+    defaultHeight: 240,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1.2m', length: 120, width: 30, height: 240 },
+      { name: 'Lebar 1.8m', length: 180, width: 30, height: 240 },
+    ],
+  },
+  {
+    type: 'rak_pajangan',
+    category: 'Ruang Keluarga',
+    label: 'Rak Pajangan / Lemari Hias',
+    description: 'Rak display dekorasi + kabinet bawah',
+    defaultLength: 100,
+    defaultWidth: 40,
+    defaultHeight: 220,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1m', length: 100, width: 40, height: 220 },
+      { name: 'Twin 1.6m', length: 160, width: 40, height: 220 },
+    ],
+  },
+  {
+    type: 'kabinet_bawah_tangga',
+    category: 'Ruang Keluarga',
+    label: 'Kabinet Bawah Tangga Bertingkat',
+    description: 'Lemari penyimpanan berundak di bawah tangga',
+    defaultLength: 200,
+    defaultWidth: 60,
+    defaultHeight: 180,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 2m', length: 200, width: 60, height: 180 },
+      { name: 'Panjang 2.8m', length: 280, width: 60, height: 210 },
     ],
   },
   {
@@ -141,34 +267,6 @@ export const MODULE_PRESETS: ModulePreset[] = [
     ],
   },
   {
-    type: 'partisi_kisi',
-    category: 'Ruang Keluarga',
-    label: 'Partisi / Sekat Ruangan Kisi-Kisi',
-    description: 'Sekat ruang modern motif kisi-kisi HPL',
-    defaultLength: 120,
-    defaultWidth: 30,
-    defaultHeight: 240,
-    defaultElevation: 0,
-    variants: [
-      { name: 'Standar 1.2m', length: 120, width: 30, height: 240 },
-      { name: 'Lebar 1.8m', length: 180, width: 30, height: 240 },
-    ],
-  },
-  {
-    type: 'rak_pajangan',
-    category: 'Ruang Keluarga',
-    label: 'Rak Pajangan / Lemari Hias Tinggi',
-    description: 'Rak display dekorasi + kabinet bawah',
-    defaultLength: 100,
-    defaultWidth: 40,
-    defaultHeight: 220,
-    defaultElevation: 0,
-    variants: [
-      { name: 'Standar 1m', length: 100, width: 40, height: 220 },
-      { name: 'Twin 1.6m', length: 160, width: 40, height: 220 },
-    ],
-  },
-  {
     type: 'meja_kopi',
     category: 'Ruang Keluarga',
     label: 'Meja Kopi / Coffee Table',
@@ -180,6 +278,50 @@ export const MODULE_PRESETS: ModulePreset[] = [
     variants: [
       { name: 'Standar 1m', length: 100, width: 60, height: 42 },
       { name: 'Besar 1.2m', length: 120, width: 70, height: 42 },
+    ],
+  },
+
+  // === KATEGORI CUSTOM BEBAS (RAKIT SENDIRI) ===
+  {
+    type: 'custom_box',
+    category: 'Custom Bebas',
+    label: 'Box / Kabinet Custom Bebas',
+    description: 'Kotak kabinet serbaguna bisa ditumpuk & diputar',
+    defaultLength: 80,
+    defaultWidth: 40,
+    defaultHeight: 80,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Kubus 80×80', length: 80, width: 40, height: 80 },
+      { name: 'Tumpuk Atas', length: 80, width: 40, height: 60 },
+    ],
+  },
+  {
+    type: 'custom_ambalan',
+    category: 'Custom Bebas',
+    label: 'Papan Ambalan / Rak Melayang',
+    description: 'Papan rak dinding atur ketinggian Y sesuka hati',
+    defaultLength: 100,
+    defaultWidth: 25,
+    defaultHeight: 4,
+    defaultElevation: 140,
+    variants: [
+      { name: 'Panjang 1m', length: 100, width: 25, height: 4 },
+      { name: 'Pendek 60cm', length: 60, width: 22, height: 4 },
+    ],
+  },
+  {
+    type: 'custom_tiang',
+    category: 'Custom Bebas',
+    label: 'Tiang / Pilar Kisi-Kisi Tunggal',
+    description: 'Balok tiang vertikal untuk rakit sekat/aksen custom',
+    defaultLength: 10,
+    defaultWidth: 10,
+    defaultHeight: 240,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Pilar 10×10', length: 10, width: 10, height: 240 },
+      { name: 'Kisi 5×10', length: 5, width: 10, height: 240 },
     ],
   },
 ];

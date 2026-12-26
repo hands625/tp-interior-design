@@ -29,9 +29,11 @@ import {
   getHplSwatchColor,
   MODULE_PRESETS,
   normalizeWaNumber,
+  PRESET_CATEGORIES,
   ROOM_TYPES,
   STATUS_BADGE_MAP,
   type ModulePreset,
+  type PresetCategory,
 } from '@/lib/catalog-presets';
 import { invalidateCachePrefix } from '@/lib/client-cache';
 import { exportProjectQuotationPdf } from '@/lib/pdf-export';
@@ -97,7 +99,9 @@ export function ProjectStudioClient({
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(
     project.design_data[0]?.id ?? null,
   );
-  const [showAllPresets, setShowAllPresets] = useState(false);
+  const [presetCategory, setPresetCategory] = useState<PresetCategory | 'Semua'>(
+    initialProject.room_type,
+  );
   const [sketchupMode, setSketchupMode] = useState(true);
   const [cameraPreset, setCameraPreset] = useState<{
     mode: CameraPreset;
@@ -124,9 +128,9 @@ export function ProjectStudioClient({
   );
 
   const visiblePresets = useMemo(() => {
-    if (showAllPresets) return MODULE_PRESETS;
-    return MODULE_PRESETS.filter((p) => p.category === project.room_type);
-  }, [showAllPresets, project.room_type]);
+    if (presetCategory === 'Semua') return MODULE_PRESETS;
+    return MODULE_PRESETS.filter((p) => p.category === presetCategory);
+  }, [presetCategory]);
 
   const handleAddModule = (
     preset: ModulePreset,
@@ -550,16 +554,40 @@ export function ProjectStudioClient({
             {activeTab === 'modules' ? (
               <div className="space-y-5">
                 <div>
-                  <div className="mb-2.5 flex items-center justify-between">
+                  <div className="mb-2 flex items-center justify-between">
                     <h2 className="text-xs font-bold tracking-wider text-slate-300 uppercase">
-                      Tambah Modul ({project.room_type})
+                      Katalog Modul 3D
                     </h2>
+                    <span className="text-[11px] text-slate-400">
+                      {visiblePresets.length} modul
+                    </span>
+                  </div>
+
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    {PRESET_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setPresetCategory(cat.id)}
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                          presetCategory === cat.id
+                            ? 'border-amber-500 bg-amber-500/20 text-amber-200'
+                            : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
                     <button
                       type="button"
-                      onClick={() => setShowAllPresets((prev) => !prev)}
-                      className="text-[11px] font-medium text-amber-400 hover:underline"
+                      onClick={() => setPresetCategory('Semua')}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                        presetCategory === 'Semua'
+                          ? 'border-amber-500 bg-amber-500/20 text-amber-200'
+                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                      }`}
                     >
-                      {showAllPresets ? 'Khusus Ruangan Ini' : 'Tampilkan Semua'}
+                      Semua
                     </button>
                   </div>
 
@@ -633,7 +661,7 @@ export function ProjectStudioClient({
                         </span>
                         <input
                           type="number"
-                          min={20}
+                          min={2}
                           max={project.room_dimensions.length}
                           value={selectedModule.length}
                           onChange={(e) =>
@@ -651,7 +679,7 @@ export function ProjectStudioClient({
                         </span>
                         <input
                           type="number"
-                          min={20}
+                          min={2}
                           max={project.room_dimensions.width}
                           value={selectedModule.width}
                           onChange={(e) =>
@@ -669,7 +697,7 @@ export function ProjectStudioClient({
                         </span>
                         <input
                           type="number"
-                          min={20}
+                          min={2}
                           max={project.room_dimensions.height}
                           value={selectedModule.height}
                           onChange={(e) =>
@@ -683,26 +711,54 @@ export function ProjectStudioClient({
                       </label>
                     </div>
 
-                    {selectedModule.type === 'kabinet_gantung' ? (
-                      <label className="mt-2.5 block">
-                        <span className="text-[11px] text-slate-400">
-                          Tinggi Gantung dari Lantai (cm): {selectedModule.y} cm
+                    {/* Kontrol Posisi Y (Ketinggian dari lantai dalam cm) untuk menumpuk & rak melayang */}
+                    <div className="mt-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-slate-300">
+                          Posisi Y / Tinggi dari Lantai (cm)
                         </span>
-                        <input
-                          type="range"
-                          min={80}
-                          max={Math.max(80, project.room_dimensions.height - selectedModule.height)}
-                          value={selectedModule.y}
-                          onChange={(e) =>
-                            handleUpdateModule({
-                              ...selectedModule,
-                              y: Number(e.target.value),
-                            })
-                          }
-                          className="mt-1 w-full accent-amber-500"
-                        />
-                      </label>
-                    ) : null}
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={Math.max(0, project.room_dimensions.height - selectedModule.height)}
+                            value={selectedModule.y}
+                            onChange={(e) =>
+                              handleUpdateModule({
+                                ...selectedModule,
+                                y: Number(e.target.value),
+                              })
+                            }
+                            className="w-18 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-right text-xs text-white focus:border-amber-500 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateModule({
+                                ...selectedModule,
+                                y: 0,
+                              })
+                            }
+                            className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                          >
+                            Lantai (0)
+                          </button>
+                        </div>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={Math.max(0, project.room_dimensions.height - selectedModule.height)}
+                        value={selectedModule.y}
+                        onChange={(e) =>
+                          handleUpdateModule({
+                            ...selectedModule,
+                            y: Number(e.target.value),
+                          })
+                        }
+                        className="mt-1.5 w-full accent-amber-500"
+                      />
+                    </div>
 
                     {/* Kontrol Posisi & Rotasi Ramah Sentuhan */}
                     <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
@@ -880,7 +936,7 @@ export function ProjectStudioClient({
                         <thead className="bg-slate-900 text-slate-400">
                           <tr>
                             <th>Modul &amp; HPL</th>
-                            <th className="text-right">Panjang</th>
+                            <th className="text-right">Ukuran Hitung</th>
                             <th className="text-right">Subtotal</th>
                           </tr>
                         </thead>
@@ -900,7 +956,7 @@ export function ProjectStudioClient({
                                 </div>
                               </td>
                               <td className="text-right whitespace-nowrap text-slate-300">
-                                {row.meters} m
+                                {row.meters} {row.unitLabel}
                               </td>
                               <td className="text-right font-semibold whitespace-nowrap text-amber-300">
                                 {formatRupiah(row.subtotal)}

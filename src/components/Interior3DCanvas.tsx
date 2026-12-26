@@ -402,41 +402,271 @@ function FurnitureMesh({
       {/* Rangka Utama Mebel */}
       {mod.type === 'dipan_tidur' ? (
         <group>
-          {/* Base Dipan */}
-          <mesh position={[0, -H * 0.15, 0]} castShadow receiveShadow>
-            <boxGeometry args={[L, H * 0.7, W]} />
+          {/* Headboard HPL di sisi belakang (-Z) */}
+          <mesh position={[0, 0, -W / 2 + 0.04]} castShadow receiveShadow>
+            <boxGeometry args={[L, H, 0.08]} />
             <meshStandardMaterial {...materialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
-          {/* Headboard */}
+          {/* Base Dipan HPL */}
           <mesh
-            position={[-L / 2 + 0.04, H * 0.35, 0]}
+            position={[0, -H / 2 + Math.min(0.28, H * 0.28) / 2, 0.04]}
             castShadow
             receiveShadow
           >
-            <boxGeometry args={[0.08, H * 1.4, W]} />
+            <boxGeometry args={[L, Math.min(0.28, H * 0.28), Math.max(0.2, W - 0.08)]} />
             <meshStandardMaterial {...materialProps} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Kasur */}
-          <mesh position={[0.04, H * 0.35, 0]} castShadow receiveShadow>
-            <boxGeometry args={[L - 0.1, H * 0.45, W - 0.06]} />
+          <mesh
+            position={[0, -H / 2 + Math.min(0.28, H * 0.28) + Math.min(0.22, H * 0.2) / 2, 0.04]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry
+              args={[
+                Math.max(0.2, L - 0.08),
+                Math.min(0.22, H * 0.2),
+                Math.max(0.2, W - 0.14),
+              ]}
+            />
             <meshStandardMaterial color="#e2e8f0" roughness={0.85} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
           {/* Bantal */}
-          <mesh position={[-L / 2 + 0.28, H * 0.63, -W * 0.22]} castShadow>
-            <boxGeometry args={[0.32, 0.1, W * 0.34]} />
+          <mesh
+            position={[-L * 0.22, -H / 2 + Math.min(0.54, H * 0.52), -W / 2 + 0.28]}
+            castShadow
+          >
+            <boxGeometry args={[L * 0.34, 0.09, 0.32]} />
             <meshStandardMaterial color="#f8fafc" roughness={0.9} />
             <SketchUpEdges enabled={sketchupMode} />
           </mesh>
-          {W >= 1.4 ? (
-            <mesh position={[-L / 2 + 0.28, H * 0.63, W * 0.22]} castShadow>
-              <boxGeometry args={[0.32, 0.1, W * 0.34]} />
+          {L >= 1.3 ? (
+            <mesh
+              position={[L * 0.22, -H / 2 + Math.min(0.54, H * 0.52), -W / 2 + 0.28]}
+              castShadow
+            >
+              <boxGeometry args={[L * 0.34, 0.09, 0.32]} />
               <meshStandardMaterial color="#f8fafc" roughness={0.9} />
               <SketchUpEdges enabled={sketchupMode} />
             </mesh>
           ) : null}
+        </group>
+      ) : mod.type === 'kabinet_bawah_l' ? (
+        <group>
+          {(() => {
+            const armDepth = Math.min(0.6, L * 0.55, W * 0.55);
+            const sideLen = Math.max(0.1, W - armDepth);
+            return (
+              <>
+                {/* Sayap Belakang */}
+                <mesh position={[0, 0, -W / 2 + armDepth / 2]} castShadow receiveShadow>
+                  <boxGeometry args={[L, H, armDepth]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                <mesh
+                  position={[0, H / 2 + 0.015, -W / 2 + armDepth / 2]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[L + 0.02, 0.03, armDepth + 0.02]} />
+                  <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                {/* Sayap Kiri */}
+                <mesh
+                  position={[-L / 2 + armDepth / 2, 0, armDepth / 2]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[armDepth, H, sideLen]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                <mesh
+                  position={[-L / 2 + armDepth / 2, H / 2 + 0.015, armDepth / 2]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[armDepth + 0.02, 0.03, sideLen + 0.02]} />
+                  <meshStandardMaterial color="#e2e8f0" roughness={0.3} metalness={0.15} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              </>
+            );
+          })()}
+        </group>
+      ) : mod.type === 'kabinet_tinggi' ? (
+        <group>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[L, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Pintu Atas */}
+          <mesh position={[0, H * 0.3, W / 2 + 0.008]} castShadow>
+            <boxGeometry args={[L - 0.03, H * 0.36, 0.016]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Ceruk Kaca Oven / Microwave */}
+          <mesh position={[0, 0.02, W / 2 + 0.01]} castShadow>
+            <boxGeometry args={[L - 0.06, H * 0.22, 0.02]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.2} metalness={0.5} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Pintu Bawah */}
+          <mesh position={[0, -H * 0.3, W / 2 + 0.008]} castShadow>
+            <boxGeometry args={[L - 0.03, H * 0.36, 0.016]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+        </group>
+      ) : mod.type === 'lemari_full_plafon' ? (
+        <group>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[L, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {Array.from({ length: Math.max(2, Math.round(L / 0.55)) }).map((_, idx, arr) => {
+            const cols = arr.length;
+            const panelW = (L - 0.02) / cols;
+            const panelX = -L / 2 + 0.01 + panelW * (idx + 0.5);
+            return (
+              <group key={idx}>
+                {/* Pintu Utama Bawah */}
+                <mesh position={[panelX, -H * 0.14, W / 2 + 0.008]} castShadow>
+                  <boxGeometry args={[panelW - 0.012, H * 0.68, 0.016]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                {/* Pintu Top Cabinet Atas */}
+                <mesh position={[panelX, H * 0.36, W / 2 + 0.008]} castShadow>
+                  <boxGeometry args={[panelW - 0.012, H * 0.25, 0.016]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
+      ) : mod.type === 'meja_rias_gantung' ? (
+        <group>
+          {/* Meja Rias Gantung + 2 Laci */}
+          <mesh position={[0, -H / 2 + 0.11, 0]} castShadow receiveShadow>
+            <boxGeometry args={[L, 0.22, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {[-L / 4, L / 4].map((dx, idx) => (
+            <mesh key={idx} position={[dx, -H / 2 + 0.11, W / 2 + 0.008]} castShadow>
+              <boxGeometry args={[L / 2 - 0.025, 0.18, 0.016]} />
+              <meshStandardMaterial {...materialProps} />
+              <SketchUpEdges enabled={sketchupMode} />
+            </mesh>
+          ))}
+          {/* Panel Backing & Cermin */}
+          <mesh position={[0, 0.14, -W / 2 + 0.02]} castShadow receiveShadow>
+            <boxGeometry args={[L, H * 0.72, 0.03]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          <mesh position={[0, 0.16, -W / 2 + 0.045]} castShadow>
+            <boxGeometry args={[L * 0.72, H * 0.56, 0.02]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.12} metalness={0.65} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+        </group>
+      ) : mod.type === 'nakas_samping' ? (
+        <group>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[L, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {[-H * 0.24, H * 0.22].map((dy, idx) => (
+            <mesh key={idx} position={[0, dy, W / 2 + 0.008]} castShadow>
+              <boxGeometry args={[L - 0.03, H * 0.42, 0.016]} />
+              <meshStandardMaterial {...materialProps} />
+              <SketchUpEdges enabled={sketchupMode} />
+            </mesh>
+          ))}
+        </group>
+      ) : mod.type === 'wall_panel_kisi' ? (
+        <group>
+          {/* Backing Papan Tipis */}
+          <mesh position={[0, 0, -W * 0.3]} castShadow receiveShadow>
+            <boxGeometry args={[L, H, Math.max(0.015, W * 0.4)]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
+          {/* Bilah Kisi-Kisi Rapat (Fluted Wall Panel) */}
+          {(() => {
+            const slatCount = Math.max(6, Math.floor(L / 0.045));
+            const step = L / slatCount;
+            const slatW = Math.max(0.018, step * 0.62);
+            const slatDepth = Math.max(0.02, W * 0.6);
+            return Array.from({ length: slatCount }).map((_, idx) => {
+              const slatX = -L / 2 + step * (idx + 0.5);
+              return (
+                <mesh
+                  key={idx}
+                  position={[slatX, 0, W * 0.2]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[slatW, H, slatDepth]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              );
+            });
+          })()}
+        </group>
+      ) : mod.type === 'kabinet_bawah_tangga' ? (
+        <group>
+          {/* 4 Segmen Kabinet Bertingkat Mengikuti Kemiringan Tangga */}
+          {(() => {
+            const steps = 4;
+            const segW = L / steps;
+            return Array.from({ length: steps }).map((_, idx) => {
+              const frac = (idx + 1) / steps;
+              const segH = Math.max(0.3, H * (0.28 + 0.72 * frac));
+              const segX = -L / 2 + segW * (idx + 0.5);
+              const segY = -H / 2 + segH / 2;
+              return (
+                <group key={idx}>
+                  <mesh position={[segX, segY, 0]} castShadow receiveShadow>
+                    <boxGeometry args={[segW - 0.008, segH, W]} />
+                    <meshStandardMaterial {...materialProps} />
+                    <SketchUpEdges enabled={sketchupMode} />
+                  </mesh>
+                  <mesh
+                    position={[segX, segY, W / 2 + 0.008]}
+                    castShadow
+                  >
+                    <boxGeometry args={[segW - 0.025, segH - 0.04, 0.016]} />
+                    <meshStandardMaterial {...materialProps} />
+                    <SketchUpEdges enabled={sketchupMode} />
+                  </mesh>
+                </group>
+              );
+            });
+          })()}
+        </group>
+      ) : mod.type === 'custom_box' ||
+        mod.type === 'custom_ambalan' ||
+        mod.type === 'custom_tiang' ? (
+        <group>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[L, H, W]} />
+            <meshStandardMaterial {...materialProps} />
+            <SketchUpEdges enabled={sketchupMode} />
+          </mesh>
         </group>
       ) : mod.type === 'backdrop_tv' || mod.type === 'backdrop_tv_credenza' ? (
         <group>

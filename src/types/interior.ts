@@ -23,16 +23,26 @@ export interface HplItem {
 
 export type ModuleType =
   | 'kabinet_bawah'
+  | 'kabinet_bawah_l'
   | 'kabinet_gantung'
+  | 'kabinet_tinggi'
   | 'meja_island'
   | 'lemari_pakaian'
+  | 'lemari_full_plafon'
   | 'dipan_tidur'
+  | 'meja_rias_gantung'
+  | 'nakas_samping'
+  | 'wall_panel_kisi'
   | 'backdrop_tv'
   | 'backdrop_tv_credenza'
   | 'meja_tv_panjang'
   | 'partisi_kisi'
   | 'rak_pajangan'
-  | 'meja_kopi';
+  | 'kabinet_bawah_tangga'
+  | 'meja_kopi'
+  | 'custom_box'
+  | 'custom_ambalan'
+  | 'custom_tiang';
 
 export interface DesignModule {
   id: string;

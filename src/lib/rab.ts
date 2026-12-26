@@ -15,6 +15,7 @@ export interface ModuleRabRow {
   variant?: string;
   dimensionsText: string;
   meters: number;
+  unitLabel: 'm' | 'm²';
   hplCode: string;
   hplName: string;
   pricePerMeter: number;
@@ -71,16 +72,22 @@ export function calculateRabSummary(
   const moduleRows: ModuleRabRow[] = (modules || []).map((mod) => {
     const hpl = hplById.get(mod.hplId) ?? fallbackHpl;
     const lengthCm = Math.max(1, Number(mod.length) || 0);
-    const meters = Number((lengthCm / 100).toFixed(2));
+    const heightCm = Math.max(1, Number(mod.height) || 0);
+    const isAreaBased = mod.type === 'wall_panel_kisi';
+    const quantity = isAreaBased
+      ? Number(((lengthCm / 100) * (heightCm / 100)).toFixed(2))
+      : Number((lengthCm / 100).toFixed(2));
+    const unitLabel: 'm' | 'm²' = isAreaBased ? 'm²' : 'm';
     const pricePerMeter = Number(hpl?.price_per_meter ?? 0);
-    const subtotal = Math.round((lengthCm / 100) * pricePerMeter);
+    const subtotal = Math.round(quantity * pricePerMeter);
 
     return {
       moduleId: mod.id,
       label: mod.label,
       variant: mod.variant,
       dimensionsText: `${mod.length} × ${mod.width} × ${mod.height} cm`,
-      meters,
+      meters: quantity,
+      unitLabel,
       hplCode: hpl?.code ?? '-',
       hplName: hpl?.name ?? 'Belum dipilih',
       pricePerMeter,

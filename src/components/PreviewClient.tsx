@@ -197,7 +197,7 @@ export function PreviewClient({
                   <thead className="bg-slate-900 text-slate-400">
                     <tr>
                       <th>Modul &amp; Motif HPL</th>
-                      <th className="text-right">Panjang</th>
+                      <th className="text-right">Volume</th>
                       <th className="text-right">Biaya</th>
                     </tr>
                   </thead>
@@ -224,7 +224,7 @@ export function PreviewClient({
                           </div>
                         </td>
                         <td className="text-right whitespace-nowrap text-slate-300">
-                          {row.meters} m
+                          {row.meters} {row.unitLabel}
                         </td>
                         <td className="text-right font-semibold whitespace-nowrap text-white">
                           {formatRupiah(row.subtotal)}
