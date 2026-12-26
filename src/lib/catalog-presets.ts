@@ -402,6 +402,35 @@ export const MODULE_PRESETS: ModulePreset[] = [
       { name: 'Lebar 1.6m', length: 160, width: 40, height: 200 },
     ],
   },
+  {
+    type: 'etalase_konter_kaca',
+    category: 'Kantor & Komersial',
+    label: 'Etalase Konter Kaca (Konter HP / Toko)',
+    description: 'Bodi kabinet/laci HPL bawah + kotak etalase kaca transparan atas',
+    defaultLength: 150,
+    defaultWidth: 55,
+    defaultHeight: 100,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1.5m', length: 150, width: 55, height: 100 },
+      { name: 'Compact 1.2m', length: 120, width: 55, height: 100 },
+      { name: 'Panjang 2m', length: 200, width: 55, height: 100 },
+    ],
+  },
+  {
+    type: 'etalase_tinggi_kaca',
+    category: 'Kantor & Komersial',
+    label: 'Etalase Display Tinggi Kaca + HPL',
+    description: 'Kabinet laci HPL bawah + lemari kaca 3 rak susun (Apotek/Butik)',
+    defaultLength: 100,
+    defaultWidth: 45,
+    defaultHeight: 200,
+    defaultElevation: 0,
+    variants: [
+      { name: 'Standar 1m', length: 100, width: 45, height: 200 },
+      { name: 'Lebar 1.5m', length: 150, width: 45, height: 200 },
+    ],
+  },
 ];
 
 export interface AccessoryCatalogItem {

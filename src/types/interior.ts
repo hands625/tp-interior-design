@@ -49,6 +49,8 @@ export type ModuleType =
   | 'lemari_arsip'
   | 'meja_meeting'
   | 'rak_display'
+  | 'etalase_konter_kaca'
+  | 'etalase_tinggi_kaca'
   | 'custom_box'
   | 'custom_ambalan'
   | 'custom_tiang';

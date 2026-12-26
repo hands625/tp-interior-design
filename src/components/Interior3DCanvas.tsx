@@ -833,6 +833,178 @@ function FurnitureMesh({
             </mesh>
           ))}
         </group>
+      ) : mod.type === 'etalase_konter_kaca' ? (
+        <group>
+          {(() => {
+            const baseH = H * 0.6;
+            const glassH = Math.max(0.1, H - baseH);
+            const baseY = -H / 2 + baseH / 2;
+            const glassY = H / 2 - glassH / 2;
+            const panelCount = Math.max(2, Math.round(L / 0.55));
+            const panelW = (L - 0.03) / panelCount;
+            return (
+              <>
+                {/* Bodi Kabinet Bawah HPL (60 cm) */}
+                <mesh position={[0, baseY, 0]} castShadow receiveShadow>
+                  <boxGeometry args={[L, baseH, W]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                {/* Panel Pintu / Laci Depan HPL (2-Tone) */}
+                {Array.from({ length: panelCount }).map((_, idx) => {
+                  const px = -L / 2 + 0.015 + panelW * (idx + 0.5);
+                  return (
+                    <mesh
+                      key={idx}
+                      position={[px, baseY, W / 2 + 0.008]}
+                      castShadow
+                    >
+                      <boxGeometry args={[panelW - 0.014, baseH - 0.04, 0.016]} />
+                      <meshStandardMaterial {...accentMaterialProps} />
+                      <SketchUpEdges enabled={sketchupMode} />
+                    </mesh>
+                  );
+                })}
+                {/* 1 Ambalan Kaca di Tengah Etalase */}
+                <mesh position={[0, glassY, 0]}>
+                  <boxGeometry args={[L - 0.03, 0.015, W - 0.03]} />
+                  <meshStandardMaterial
+                    color="#e0f2fe"
+                    transparent
+                    opacity={0.55}
+                    roughness={0.1}
+                    metalness={0.15}
+                  />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                {/* Kotak Etalase Kaca Bening Transparan Atas (40 cm) */}
+                <mesh position={[0, glassY, 0]}>
+                  <boxGeometry args={[L - 0.005, glassH, W - 0.005]} />
+                  <meshStandardMaterial
+                    color="#bae6fd"
+                    transparent
+                    opacity={0.35}
+                    roughness={0.08}
+                    metalness={0.15}
+                    depthWrite={false}
+                  />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              </>
+            );
+          })()}
+        </group>
+      ) : mod.type === 'etalase_tinggi_kaca' ? (
+        <group>
+          {(() => {
+            const baseH = H * 0.35;
+            const upperH = Math.max(0.3, H - baseH);
+            const baseY = -H / 2 + baseH / 2;
+            const upperY = H / 2 - upperH / 2;
+            const drawerCount = Math.max(2, Math.round(L / 0.5));
+            const drawerW = (L - 0.03) / drawerCount;
+            return (
+              <>
+                {/* Kabinet Laci Bawah HPL (70 cm) */}
+                <mesh position={[0, baseY, 0]} castShadow receiveShadow>
+                  <boxGeometry args={[L, baseH, W]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                {Array.from({ length: drawerCount }).map((_, idx) => {
+                  const dx = -L / 2 + 0.015 + drawerW * (idx + 0.5);
+                  return (
+                    <group key={idx}>
+                      <mesh
+                        position={[dx, baseY + baseH * 0.22, W / 2 + 0.008]}
+                        castShadow
+                      >
+                        <boxGeometry args={[drawerW - 0.014, baseH * 0.4, 0.016]} />
+                        <meshStandardMaterial {...accentMaterialProps} />
+                        <SketchUpEdges enabled={sketchupMode} />
+                      </mesh>
+                      <mesh
+                        position={[dx, baseY - baseH * 0.22, W / 2 + 0.008]}
+                        castShadow
+                      >
+                        <boxGeometry args={[drawerW - 0.014, baseH * 0.4, 0.016]} />
+                        <meshStandardMaterial {...accentMaterialProps} />
+                        <SketchUpEdges enabled={sketchupMode} />
+                      </mesh>
+                    </group>
+                  );
+                })}
+                {/* Bingkai HPL Lemari Kaca Atas (Belakang, Kiri, Kanan, Top) */}
+                <mesh
+                  position={[0, upperY, -W / 2 + 0.015]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[L, upperH, 0.03]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                <mesh
+                  position={[-L / 2 + 0.02, upperY, 0]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[0.04, upperH, W]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                <mesh
+                  position={[L / 2 - 0.02, upperY, 0]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[0.04, upperH, W]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                <mesh
+                  position={[0, H / 2 - 0.02, 0]}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[L, 0.04, W]} />
+                  <meshStandardMaterial {...materialProps} />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+                {/* 3 Rak Susun Kaca di Dalam Lemari */}
+                {[0.25, 0.5, 0.75].map((frac, idx) => (
+                  <mesh
+                    key={idx}
+                    position={[0, -H / 2 + baseH + (upperH - 0.04) * frac, 0.01]}
+                  >
+                    <boxGeometry args={[L - 0.09, 0.015, W - 0.05]} />
+                    <meshStandardMaterial
+                      color="#e0f2fe"
+                      transparent
+                      opacity={0.55}
+                      roughness={0.1}
+                      metalness={0.15}
+                    />
+                    <SketchUpEdges enabled={sketchupMode} />
+                  </mesh>
+                ))}
+                {/* Kotak Lemari Kaca Bening Transparan (130 cm) */}
+                <mesh position={[0, upperY - 0.015, 0.015]}>
+                  <boxGeometry args={[L - 0.085, upperH - 0.04, W - 0.035]} />
+                  <meshStandardMaterial
+                    color="#bae6fd"
+                    transparent
+                    opacity={0.35}
+                    roughness={0.08}
+                    metalness={0.15}
+                    depthWrite={false}
+                  />
+                  <SketchUpEdges enabled={sketchupMode} />
+                </mesh>
+              </>
+            );
+          })()}
+        </group>
       ) : mod.type === 'custom_box' ||
         mod.type === 'custom_ambalan' ||
         mod.type === 'custom_tiang' ? (
